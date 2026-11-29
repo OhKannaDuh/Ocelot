@@ -58,8 +58,6 @@ public class ConfigCommand : OcelotCommand, IConfigCommand
 
             BuildIndex(config, config, "", new Stack<PropertyInfo>(),
                 new HashSet<object>(ReferenceEqualityComparer.Instance));
-
-            logger.Debug($"Config: added root '{config.GetType().Name}' with {index.Count} total keys.");
         }
     }
 

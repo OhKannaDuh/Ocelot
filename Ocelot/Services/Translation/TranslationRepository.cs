@@ -77,8 +77,6 @@ public sealed class TranslationRepository(IDalamudPluginInterface plugin, ILogge
                 .Select(p => (p, p.Replace(langFolder, "").Replace("/", ".").Replace("\\", ".").Substring(1)))
                 .ToList();
 
-            logger.Debug("Loading {Count} translation files for {Language}", files.Count, lang);
-
             foreach (var file in files)
             {
                 // One broken or locked file must not stop the language loading, or it is retried every frame.
