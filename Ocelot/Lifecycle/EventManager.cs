@@ -21,8 +21,7 @@ public class EventManager(IEnumerable<IEventHost> hosts, ILogger<EventManager> l
 
     public void Stop()
     {
-        // Start order on purpose: StopHost (Order MinValue) must run last, after the overlay host unhooks Draw;
-        // stopping it first disposed Pictomancy while a frame could still draw, which crashed the game on unload.
+        // StopHost must run last, after the overlay host unhooks Draw, or unloading can crash the game.
         foreach (var host in hosts)
         {
             host.Stop();

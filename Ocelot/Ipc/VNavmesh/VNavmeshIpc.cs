@@ -167,8 +167,7 @@ public class VNavmeshIpc(IDalamudPluginInterface plugin) : IVNavmeshIpc, IOnUpda
 
     public bool PathfindAndMoveTo(Vector3 destination, bool shouldFly)
     {
-        // AsyncMoveRequest rejects stacked SimpleMove calls with ERR "Pathfinding task is in progress...".
-        // Path.Stop does not clear that pending task — skip until the current one finishes.
+        // SimpleMove rejects a call while a pathfind is pending and Path.Stop does not clear it, so skip until it finishes.
         if (!pathfindAndMoveTo.HasFunction || IsSimpleMovePlanning())
         {
             return false;

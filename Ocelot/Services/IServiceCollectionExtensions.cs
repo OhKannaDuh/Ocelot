@@ -9,6 +9,7 @@ using Ocelot.Config.Fields;
 using Ocelot.Config.Renderers;
 using Ocelot.Ipc.BossMod;
 using Ocelot.Ipc.Lifestream;
+using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.PandorasBox;
 using Ocelot.Ipc.VNavmesh;
 using Ocelot.Ipc.RotationSolverReborn;
@@ -66,6 +67,7 @@ public static class IServiceCollectionExtensions
         services.AddSingleton<IBossModIpc, BossModIpc>();
         services.AddSingleton<IRotationSolverRebornIpc, RotationSolverRebornIpc>();
         services.AddSingleton<ILifestreamIpc, LifestreamIpc>();
+        services.AddSingleton<IMappingTheRealmIpc, MappingTheRealmIpc>();
         services.AddSingleton<IPandorasBoxIpc, PandorasBoxIpc>();
 
         services.AddSingleton<IEventHost, LoadHost>();
