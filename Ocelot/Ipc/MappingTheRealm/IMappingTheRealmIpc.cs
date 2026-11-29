@@ -22,7 +22,7 @@ public readonly record struct MappingTheRealmMovement(bool UseMount, uint MountI
     public static readonly MappingTheRealmMovement Default = new(true, 0, true);
 }
 
-// Same shape as MappingTheRealm's own MovementOptions; null fields inherit the player's MTR settings.
+// Field names must match MappingTheRealm's MovementOptions; IPC converts it across plugins by name.
 public sealed record MovementOptions
 {
     public static readonly MovementOptions OnFoot = new() { UseMount = false };
