@@ -150,7 +150,7 @@ public class VNavmeshIpc(IDalamudPluginInterface plugin) : IVNavmeshIpc, IOnUpda
 
     public void FollowPath(List<Vector3> path, bool fly)
     {
-        if (!followPath.HasFunction)
+        if (!followPath.HasAction)
         {
             return;
         }

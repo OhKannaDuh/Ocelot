@@ -19,6 +19,9 @@ public class MappingTheRealmIpc(IDalamudPluginInterface plugin) : IMappingTheRea
     private readonly ICallGateSubscriber<uint, Vector3, float, bool, MovementOptions?, Task> pathToArea =
         plugin.GetIpcSubscriber<uint, Vector3, float, bool, MovementOptions?, Task>("MappingTheRealm.PathToArea");
 
+    private readonly ICallGateSubscriber<uint, Vector3, uint, float, MovementOptions?, Task> pathToInteractable =
+        plugin.GetIpcSubscriber<uint, Vector3, uint, float, MovementOptions?, Task>("MappingTheRealm.PathToInteractable");
+
     private readonly ICallGateSubscriber<(bool UseMount, bool UseMountRoulette, uint MountId, bool UseFlight, bool UseSprint, uint MinMountDistance, uint MinRunDistance)> movementPolicy =
         plugin.GetIpcSubscriber<(bool, bool, uint, bool, bool, uint, uint)>("MappingTheRealm.GetMovementPolicy");
 
@@ -70,6 +73,9 @@ public class MappingTheRealmIpc(IDalamudPluginInterface plugin) : IMappingTheRea
     public Task PathToArea(uint territory, Vector3 center, float radius, bool includeHeight, CancellationToken token, MovementOptions? options = null) =>
         Run(() => pathToArea.InvokeFunc(territory, center, radius, includeHeight, options), token);
 
+    public Task PathToInteractable(uint territory, Vector3 position, uint baseId, float range, CancellationToken token, MovementOptions? options = null) =>
+        Run(() => pathToInteractable.InvokeFunc(territory, position, baseId, range, options), token);
+
     public void Stop()
     {
         try
@@ -86,7 +92,15 @@ public class MappingTheRealmIpc(IDalamudPluginInterface plugin) : IMappingTheRea
     {
         token.ThrowIfCancellationRequested();
         Task route = start();
-        await using CancellationTokenRegistration cancel = token.Register(Stop);
-        await route.WaitAsync(token);
+        try
+        {
+            await route.WaitAsync(token);
+        }
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
+        {
+            // A token.Register(Stop) never ran: WaitAsync's own callback ends the wait first and the registration is disposed.
+            Stop();
+            throw;
+        }
     }
 }

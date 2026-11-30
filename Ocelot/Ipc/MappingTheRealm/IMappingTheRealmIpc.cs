@@ -14,6 +14,8 @@ public interface IMappingTheRealmIpc
 
     Task PathToArea(uint territory, Vector3 center, float radius, bool includeHeight, CancellationToken token, MovementOptions? options = null);
 
+    Task PathToInteractable(uint territory, Vector3 position, uint baseId, float range, CancellationToken token, MovementOptions? options = null);
+
     void Stop();
 }
 
@@ -40,4 +42,10 @@ public sealed record MovementOptions
     public uint? MinMountDistance { get; init; }
 
     public uint? MinRunDistance { get; init; }
+
+    public bool? UseAetherytes { get; init; }
+
+    public bool? UseAethernet { get; init; }
+
+    public bool? UseWarps { get; init; }
 }
