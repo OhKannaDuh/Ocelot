@@ -6,11 +6,15 @@ public interface IMappingTheRealmIpc
 {
     bool IsAvailable { get; }
 
+    bool HasPartialPaths { get; }
+
     bool IsPathing();
 
     MappingTheRealmMovement GetMovement();
 
     Task PathTo(uint territory, Vector3 position, CancellationToken token, MovementOptions? options = null);
+
+    Task<Vector3> PathToAllowPartial(uint territory, Vector3 position, CancellationToken token, MovementOptions? options = null);
 
     Task PathToArea(uint territory, Vector3 center, float radius, bool includeHeight, CancellationToken token, MovementOptions? options = null);
 

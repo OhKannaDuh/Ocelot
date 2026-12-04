@@ -16,6 +16,9 @@ public class MappingTheRealmIpc(IDalamudPluginInterface plugin) : IMappingTheRea
     private readonly ICallGateSubscriber<uint, Vector3, MovementOptions?, Task> pathTo =
         plugin.GetIpcSubscriber<uint, Vector3, MovementOptions?, Task>("MappingTheRealm.PathTo");
 
+    private readonly ICallGateSubscriber<uint, Vector3, MovementOptions?, Task<(bool ReachedDestination, uint TerritoryId, Vector3 Position)>> pathToAllowPartial =
+        plugin.GetIpcSubscriber<uint, Vector3, MovementOptions?, Task<(bool, uint, Vector3)>>("MappingTheRealm.PathToAllowPartial");
+
     private readonly ICallGateSubscriber<uint, Vector3, float, bool, MovementOptions?, Task> pathToArea =
         plugin.GetIpcSubscriber<uint, Vector3, float, bool, MovementOptions?, Task>("MappingTheRealm.PathToArea");
 
@@ -41,6 +44,8 @@ public class MappingTheRealmIpc(IDalamudPluginInterface plugin) : IMappingTheRea
             }
         }
     }
+
+    public bool HasPartialPaths => pathToAllowPartial.HasFunction;
 
     public bool IsPathing()
     {
@@ -69,6 +74,13 @@ public class MappingTheRealmIpc(IDalamudPluginInterface plugin) : IMappingTheRea
 
     public Task PathTo(uint territory, Vector3 position, CancellationToken token, MovementOptions? options = null) =>
         Run(() => pathTo.InvokeFunc(territory, position, options), token);
+
+    public async Task<Vector3> PathToAllowPartial(uint territory, Vector3 position, CancellationToken token, MovementOptions? options = null)
+    {
+        Task<(bool ReachedDestination, uint TerritoryId, Vector3 Position)>? route = null;
+        await Run(() => route = pathToAllowPartial.InvokeFunc(territory, position, options), token);
+        return (await route!).Position;
+    }
 
     public Task PathToArea(uint territory, Vector3 center, float radius, bool includeHeight, CancellationToken token, MovementOptions? options = null) =>
         Run(() => pathToArea.InvokeFunc(territory, center, radius, includeHeight, options), token);
