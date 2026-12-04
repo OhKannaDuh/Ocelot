@@ -76,7 +76,7 @@ public sealed class ScoreStateMachine<TState, TScore> : IStateMachine<TState>
 
     public void Update()
     {
-        // One handler that throws must not freeze every state change (not even Dead could take over).
+        // One failing handler must not freeze every state change.
         Guard(State, () => Current.Handle());
 
         var scores = new List<KeyValuePair<TState, TScore>>();
@@ -95,7 +95,7 @@ public sealed class ScoreStateMachine<TState, TScore> : IStateMachine<TState>
 
         var next = scores.OrderByDescending(h => h.Value).First();
 
-        // On a tie the current state stays; otherwise the winner would depend on registration order.
+        // On a tie the current state stays, or the order of registration decides.
         if (EqualityComparer<TState>.Default.Equals(next.Key, State)
             || scores.Any(s => EqualityComparer<TState>.Default.Equals(s.Key, State) && s.Value.CompareTo(next.Value) == 0))
         {

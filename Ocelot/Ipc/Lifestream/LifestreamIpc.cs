@@ -41,7 +41,7 @@ public class LifestreamIpc(IDalamudPluginInterface plugin) : ILifestreamIpc
         }
         catch
         {
-            // Missing/broken IPC must not look "busy" or pathing waits forever.
+            // A missing Lifestream must not look busy, or pathing waits forever.
             return false;
         }
     }

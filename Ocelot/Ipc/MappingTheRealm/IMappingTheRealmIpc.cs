@@ -28,7 +28,7 @@ public readonly record struct MappingTheRealmMovement(bool UseMount, uint MountI
     public static readonly MappingTheRealmMovement Default = new(true, 0, true);
 }
 
-// Field names must match MappingTheRealm's MovementOptions; IPC converts it across plugins by name.
+// Field names must match MappingTheRealm's MovementOptions; they are copied over by name.
 public sealed record MovementOptions
 {
     public static readonly MovementOptions OnFoot = new() { UseMount = false };

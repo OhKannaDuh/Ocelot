@@ -81,7 +81,7 @@ public class ContextualLogger<TScope>(ILogger inner) : ILogger<TScope>
         inner.Verbose(exception, Context + " " + format, Readable(args));
     }
 
-    // Vectors print with full precision in the PC's number format ("<-181,43318. 29,01438. ...>"); whole yalms read better.
+    // Without this, positions are logged with every decimal.
     private static object[] Readable(object[] args)
     {
         for (var i = 0; i < args.Length; i++)

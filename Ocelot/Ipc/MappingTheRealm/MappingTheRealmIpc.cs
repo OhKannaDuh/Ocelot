@@ -6,7 +6,7 @@ namespace Ocelot.Ipc.MappingTheRealm;
 
 public class MappingTheRealmIpc(IDalamudPluginInterface plugin) : IMappingTheRealmIpc
 {
-    // API 5 added the options argument to every route channel; older providers reject the new signatures.
+    // Older versions reject the options argument.
     private const int RequiredApiVersion = 5;
 
     private readonly ICallGateSubscriber<int> version = plugin.GetIpcSubscriber<int>("MappingTheRealm.ApiVersion");
@@ -96,7 +96,7 @@ public class MappingTheRealmIpc(IDalamudPluginInterface plugin) : IMappingTheRea
         }
         catch
         {
-            // Stop is called on every Emergency Stop; MTR being gone must not throw there.
+            // Emergency Stop calls this, so it must not throw when MTR is gone.
         }
     }
 
@@ -110,7 +110,7 @@ public class MappingTheRealmIpc(IDalamudPluginInterface plugin) : IMappingTheRea
         }
         catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
-            // A token.Register(Stop) never ran: WaitAsync's own callback ends the wait first and the registration is disposed.
+            // Call Stop() here: one registered on the token never ran.
             Stop();
             throw;
         }

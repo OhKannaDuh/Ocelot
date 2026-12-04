@@ -167,7 +167,7 @@ public class VNavmeshIpc(IDalamudPluginInterface plugin) : IVNavmeshIpc, IOnUpda
 
     public bool PathfindAndMoveTo(Vector3 destination, bool shouldFly)
     {
-        // SimpleMove rejects a call while a pathfind is pending and Path.Stop does not clear it, so skip until it finishes.
+        // SimpleMove refuses a new path while one is being planned, and Path.Stop doesn't cancel that.
         if (!pathfindAndMoveTo.HasFunction || IsSimpleMovePlanning())
         {
             return false;
@@ -271,7 +271,7 @@ public class VNavmeshIpc(IDalamudPluginInterface plugin) : IVNavmeshIpc, IOnUpda
         {
         }
 
-        // Path.Stop leaves a SimpleMove path that is still being planned; it starts walking once planning ends.
+        // Path.Stop doesn't cancel a path still being planned; you start walking once it is done.
         stopPlanningUntil = IsSimpleMovePlanning() ? DateTime.UtcNow.AddSeconds(30) : DateTime.MinValue;
     }
 

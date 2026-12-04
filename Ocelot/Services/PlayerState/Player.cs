@@ -43,7 +43,7 @@ public class Player(
 
     public ClassJob? GetClassJob()
     {
-        // Dalamud PlayerState tracks the real ClassJob; LocalPlayer can show phantom jobs in OC.
+        // LocalPlayer can show the phantom job; PlayerState has the real one.
         if (State.IsLoaded && State.ClassJob.RowId != 0)
         {
             return State.ClassJob.Value;

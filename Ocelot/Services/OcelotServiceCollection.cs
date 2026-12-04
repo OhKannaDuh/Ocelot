@@ -22,7 +22,7 @@ public sealed class OcelotServiceCollection : IServiceCollection
         }
     }
 
-    // Build each class under its own type; forwarding the class to the interface returned the last implementation.
+    // Build each class under its own type, or asking for one returns the last one added.
     private void AddWired(ServiceDescriptor item)
     {
         var serviceType = item.ServiceType;

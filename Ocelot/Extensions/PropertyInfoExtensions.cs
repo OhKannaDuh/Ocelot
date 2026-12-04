@@ -37,7 +37,7 @@ public static class PropertyInfoExtensions
 
     public static void Tooltip(this PropertyInfo prop, Type owner, ITranslator translator)
     {
-        // Disabled fields (Requires / DisabledWhen) need AllowWhenDisabled or hover never fires.
+        // Without AllowWhenDisabled, a disabled setting never shows its tooltip.
         if (!ImGui.IsItemHovered(ImGuiHoveredFlags.AllowWhenDisabled))
         {
             return;

@@ -25,7 +25,7 @@ public sealed class WrathJobRotation(
     public static readonly IReadOnlySet<string> BuiltInOccultOptionsLeftOff = new HashSet<string>(StringComparer.Ordinal)
     {
         "Phantom_Chemist_OccultElixir",
-        // Wrath has no useful Phantom BLM gate for this yet — bulk-enable spam-casts Toad.
+        // Wrath can't limit this one yet; turned on, it spams Toad.
         "Phantom_BlackMage_OccultToad",
     };
 
@@ -90,7 +90,7 @@ public sealed class WrathJobRotation(
             return;
         }
 
-        // Wrath throws if configs are set before AutoRotationControlled[0] exists.
+        // Wrath throws if settings are sent before this.
         SetAutoRotationState(false);
         rotationOn = false;
         EnsureCurrentJobReady();
@@ -102,10 +102,9 @@ public sealed class WrathJobRotation(
         wantOn = true;
         wantedActivity = activity;
 
-        // Wrath suspends leases on job change without telling us; InvalidLease re-arms below.
+        // Wrath suspends the lease on a job change without telling us.
         if (rotationOn == true && farmingDefaultsApplied && Lease.HasValue)
         {
-            // Callers re-enable every frame; checking the lease once a second is enough.
             if (DateTime.UtcNow < nextLeaseTouchUtc)
             {
                 return;
@@ -145,10 +144,10 @@ public sealed class WrathJobRotation(
         rotationOn = false;
     }
 
-    // Set job-ready once in Enable/Prepare. Re-calling every tick spams Wrath if the lease dies.
+    // Don't set job-ready here: every tick it spams Wrath if the lease is lost.
     public void Refresh()
     {
-        // An enable that failed (Wrath not ready yet) is retried a few times, slowly, instead of never.
+        // A failed start (Wrath not ready yet) is retried a few times instead of never.
         if (!wantOn || rotationOn == true || enableRetries >= MaxEnableRetries || DateTime.UtcNow < nextEnableRetryUtc)
         {
             return;
@@ -193,7 +192,7 @@ public sealed class WrathJobRotation(
             occultRetries = 0;
             occultSynced = contentJobId is null;
 
-            // Release the job we are leaving or the lease keeps every phantom job enabled.
+            // Release the job you are leaving, or every phantom job stays enabled.
             if (previous is { } old && old != contentJobId)
             {
                 TryReleaseOccult(Lease.Value, old);
@@ -231,7 +230,7 @@ public sealed class WrathJobRotation(
             leaseCreated = lease.IsValueCreated;
         }
 
-        // Without a lease there is nothing to switch off; reading it here would register one just to release it.
+        // Without a lease there is nothing to switch off; reading it here would create one.
         if (!leaseCreated)
         {
             wantOn = false;
@@ -295,7 +294,7 @@ public sealed class WrathJobRotation(
             return;
         }
 
-        // On InvalidLease, restore Auto-Rotation on the new lease before configs (Wrath requires it).
+        // With a new lease, Auto-Rotation must be on again before settings are sent.
         if (!InvokeWithLeaseRecovery(
                 id => ApplyFarmingDefaultsTo(id),
                 rearmAutoRotationAfterDrop: true))

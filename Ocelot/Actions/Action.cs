@@ -19,7 +19,7 @@ public unsafe class Action(ActionType type, uint id)
 
     public bool CanCast()
     {
-        // The recast timer covers all charges, so it reads "not ready" while charges are left; the status already checks recast.
+        // Don't also check the recast timer: it reads "not ready" while charges are left.
         return ActionManager.Instance()->GetActionStatus(Type, Id) == 0;
     }
 

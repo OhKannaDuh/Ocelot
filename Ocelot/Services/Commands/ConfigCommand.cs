@@ -161,7 +161,7 @@ public class ConfigCommand : OcelotCommand, IConfigCommand
 
             if (IsLeaf(leafType))
             {
-                // Computed read-only values were listed as keys that "set" could never change.
+                // Skip read-only values; "set" can't change them.
                 if (!p.CanWrite)
                 {
                     continue;
@@ -245,7 +245,7 @@ public class ConfigCommand : OcelotCommand, IConfigCommand
             return;
         }
 
-        // Quotes reach us literally, so "" is the only way to clear a text setting.
+        // Quotes arrive as typed, so "" is the only way to clear a text setting.
         if (rawValue is "\"\"" or "''")
         {
             rawValue = string.Empty;
@@ -327,7 +327,7 @@ public class ConfigCommand : OcelotCommand, IConfigCommand
 
         if (t.IsEnum)
         {
-            // TryParse also accepts any number; only listed values may be stored.
+            // TryParse also accepts any number, so check that the value exists.
             if (Enum.TryParse(t, value, true, out var e) && Enum.IsDefined(t, e!))
             {
                 return e!;

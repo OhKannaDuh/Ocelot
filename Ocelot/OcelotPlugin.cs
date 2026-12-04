@@ -63,7 +63,7 @@ public abstract class OcelotPlugin : IAsyncDalamudPlugin
         return ValueTask.CompletedTask;
     }
 
-    // Without the finally a throwing Stop left hooks, windows and IPC alive after unload.
+    // Keep the finally: without it an error while stopping left hooks and windows alive after unload.
     private void ShutDown()
     {
         try

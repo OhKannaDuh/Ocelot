@@ -187,7 +187,7 @@ public class ConfigRenderer : IConfigRenderer
 
     public void Render()
     {
-        // Font-relative width — a fixed 300px clips labels at large UI scale.
+        // Scale with the font; a fixed 300 px cuts off labels at a large UI scale.
         var sidebarWidth = Math.Clamp(ImGui.GetFontSize() * 15f, 220f, 380f);
 
         using (ImRaii.Child("##LeftPanel", new Vector2(sidebarWidth, 0), true))
@@ -280,7 +280,6 @@ public class ConfigRenderer : IConfigRenderer
             }
         }
 
-        // Save once the slider or text box is let go, not on every frame it changes.
         pendingSave |= dirty;
         if (pendingSave && !ImGui.IsAnyItemActive())
         {
@@ -355,7 +354,7 @@ public class ConfigRenderer : IConfigRenderer
                     ImGui.Indent(indentPx);
                 }
 
-                // A renderer that throws would skip the Unindent / PopID below and blank the rest of the page.
+                // Catch errors here, or one broken setting blanks the rest of the page.
                 bool changed;
                 try
                 {

@@ -26,7 +26,7 @@ public sealed class GateService(IFramework framework) : IGateService
         return due;
     }
 
-    // Ticks, not whole milliseconds: at 144 fps cutting each frame to 6 ms made a 500 ms limit fire every ~580 ms.
+    // Count ticks, not milliseconds: rounding each frame made a 500 ms limit fire every 580 ms.
     public static long Advance(long elapsedTicks, TimeSpan delta, long intervalMs, out bool due)
     {
         long intervalTicks = intervalMs * TimeSpan.TicksPerMillisecond;

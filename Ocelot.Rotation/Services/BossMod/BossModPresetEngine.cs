@@ -92,7 +92,6 @@ public sealed class BossModPresetEngine(IBossModIpc ipc, IPlayer player, CombatA
     {
         wantOwned = true;
 
-        // Callers re-enable every frame; asking BossMod for its active preset once a second is enough.
         if (wantActive && armedActivity == activity && presetsReady && (clock?.Invoke() ?? DateTime.UtcNow) < nextArmedCheckUtc)
         {
             return;
@@ -146,7 +145,7 @@ public sealed class BossModPresetEngine(IBossModIpc ipc, IPlayer player, CombatA
         if (!ipc.IsAvailable)
         {
             presetsReady = false;
-            // BossMod drops transient strategies when it reloads; forget them so they are applied again.
+            // BossMod forgets these when it reloads, so apply them again.
             ClearAppliedMovement();
             return;
         }
@@ -169,7 +168,7 @@ public sealed class BossModPresetEngine(IBossModIpc ipc, IPlayer player, CombatA
                                && bakedMovement is not null
                                && bakedMovement != Movement;
 
-        // A preset BossMod refuses would otherwise be deleted and written again every frame.
+        // Without this wait, a preset BossMod refuses is deleted and written again every frame.
         if ((!presetsReady || missing || jobChanged || roleChanged || movementChanged) && now >= nextRewriteUtc)
         {
             bool wasActive = wantActive || IsAnyOwnedPresetActive();
@@ -231,7 +230,7 @@ public sealed class BossModPresetEngine(IBossModIpc ipc, IPlayer player, CombatA
             return false;
         }
 
-        // A running session keeps its preset kind; switching it here swapped the presets under a live fight.
+        // Don't switch presets during a running fight.
         if (!wantOwned)
         {
             presetKind = kind;

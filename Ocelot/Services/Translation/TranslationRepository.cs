@@ -79,7 +79,7 @@ public sealed class TranslationRepository(IDalamudPluginInterface plugin, ILogge
 
             foreach (var file in files)
             {
-                // One broken or locked file must not stop the language loading, or it is retried every frame.
+                // One broken file must not stop the language from loading, or it is retried every frame.
                 JsonDocument doc;
                 try
                 {
@@ -198,7 +198,7 @@ public sealed class TranslationRepository(IDalamudPluginInterface plugin, ILogge
         TranslationsChanged?.Invoke();
     }
 
-    // English first, the chosen language on top: a key missing in jp/ko/zh shows English, not a key name.
+    // English first, then the chosen language, so a missing text shows in English.
     private static IEnumerable<string> BuildFallbackChain(string language)
     {
         var parts = language.Split('-', StringSplitOptions.RemoveEmptyEntries);

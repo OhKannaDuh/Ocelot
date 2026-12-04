@@ -5,7 +5,7 @@ namespace Ocelot.Ipc.RotationSolverReborn;
 
 public class RotationSolverRebornIpc(IDalamudPluginInterface plugin) : IRotationSolverRebornIpc
 {
-    // ChangeOperatingMode is an Action, so HasFunction stays false; gating on it never switched RSR on.
+    // Don't check HasFunction: it stays false for this call, and RSR was never switched on.
     private readonly ICallGateSubscriber<RSRStateCommandType, object> changeOperatingMode = plugin
         .GetIpcSubscriber<RSRStateCommandType, object>("RotationSolverReborn.ChangeOperatingMode");
 
@@ -40,7 +40,7 @@ public class RotationSolverRebornIpc(IDalamudPluginInterface plugin) : IRotation
                 }
                 catch when (changeOperatingModeByte.HasAction)
                 {
-                    // An RSR build whose enum call throws can still take the byte call below.
+                    // If the enum call throws, some RSR builds still take the byte call below.
                 }
                 catch
                 {

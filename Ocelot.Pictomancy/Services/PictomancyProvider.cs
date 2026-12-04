@@ -34,7 +34,6 @@ public class PictomancyProvider : IPictomancyProvider, IOnPreRender, IOnPostRend
             }
             catch
             {
-                /* ignore */
             }
 
             current = null;
@@ -45,7 +44,7 @@ public class PictomancyProvider : IPictomancyProvider, IOnPreRender, IOnPostRend
             return;
         }
 
-        // After a failed start (e.g. a game patch) stop calling it; the host logs the error once.
+        // After a failed start (for example a game patch) don't call it again.
         try
         {
             current = PctService.Draw();

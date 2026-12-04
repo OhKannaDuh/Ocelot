@@ -88,7 +88,7 @@ public class NavmeshPathfinder(
             var points = await task.WaitAsync(PathfindTimeout).ConfigureAwait(false);
             return new Path(points, config, this);
         }
-        // vnavmesh cancels or fails a query on a mesh reload or zone change; callers treat an empty path as unreachable.
+        // vnavmesh cancels a query on a mesh reload or zone change; an empty path counts as unreachable.
         catch (Exception)
         {
             return new Path([], config, this);
