@@ -17,19 +17,6 @@ public class Player(
     private const float MeleeRange = 3.5f;
 
     private const float RangedRange = 25f;
-    
-    private static readonly HashSet<uint> MeleeJobIds =
-    [
-        1, 2, 3, 4, // GLA, PUG, MRD, LNC
-        19, 20, 21, 22, // PLD, MNK, WAR, DRG
-        29, 30, 32, 34, // ROG, NIN, DRK, SAM
-        37, 38, 39, 40, 41, // GNB, DNC, RPR, SGE, VPR
-    ];
-
-    private static readonly HashSet<uint> MeleeDpsJobIds =
-    [
-        2, 4, 20, 22, 29, 30, 34, 39, 41,
-    ];
 
     private bool IsAvailable => PlayerCharacter != null;
 
@@ -84,31 +71,11 @@ public class Player(
 
     public float GetAttackRange() => IsMelee() ? MeleeRange : RangedRange;
 
-    public bool IsMelee()
-    {
-        var job = GetClassJob();
-        if (job == null)
-        {
-            return false;
-        }
+    public bool IsMelee() =>
+        GetClassJob() is { } job
+        && (job.Role is 1 or 2 || job.RowId is 38 or 40); // DNC, SGE
 
-        return job.Value.Role is 1 or 2 || MeleeJobIds.Contains(job.Value.RowId);
-    }
+    public bool IsTank() => GetClassJob()?.Role == 1;
 
-    public bool IsTank()
-    {
-        var job = GetClassJob();
-        return job?.Role == 1 || job?.RowId is 1 or 3 or 19 or 21 or 32 or 37;
-    }
-
-    public bool IsMeleeDps()
-    {
-        var job = GetClassJob();
-        if (job == null)
-        {
-            return false;
-        }
-
-        return job.Value.Role == 2 || MeleeDpsJobIds.Contains(job.Value.RowId);
-    }
+    public bool IsMeleeDps() => GetClassJob()?.Role == 2;
 }
