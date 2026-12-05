@@ -1,5 +1,6 @@
 using System.Numerics;
 using Dalamud.Bindings.ImGui;
+using Dalamud.Interface.Utility;
 
 namespace Ocelot.UI;
 
@@ -18,6 +19,9 @@ public static class OcelotTheme
     public static readonly Vector4 ControlHover = Rgb(0x36, 0x4C, 0x73);
     public static readonly Vector4 ControlActive = Rgb(0x41, 0x5A, 0x86);
 
+    public static readonly Vector4 Border = WithAlpha(GoldDark, 0.55f);
+    public static readonly Vector4 PanelBorder = WithAlpha(GoldDark, 0.65f);
+
     private static readonly (ImGuiCol Col, Vector4 Color)[] Colors =
     [
         (ImGuiCol.Text, Ivory),
@@ -25,7 +29,7 @@ public static class OcelotTheme
         (ImGuiCol.WindowBg, WithAlpha(Navy, 0.97f)),
         (ImGuiCol.ChildBg, Vector4.Zero),
         (ImGuiCol.PopupBg, WithAlpha(Navy, 0.98f)),
-        (ImGuiCol.Border, ControlHover),
+        (ImGuiCol.Border, Border),
         (ImGuiCol.BorderShadow, Vector4.Zero),
 
         (ImGuiCol.FrameBg, Control),
@@ -60,7 +64,7 @@ public static class OcelotTheme
         (ImGuiCol.TabUnfocused, Vector4.Zero),
         (ImGuiCol.TabUnfocusedActive, WithAlpha(Gold, 0.20f)),
 
-        (ImGuiCol.Separator, Control),
+        (ImGuiCol.Separator, WithAlpha(GoldDark, 0.50f)),
         (ImGuiCol.SeparatorHovered, Gold),
         (ImGuiCol.SeparatorActive, GoldBright),
 
@@ -84,7 +88,7 @@ public static class OcelotTheme
         (ImGuiCol.ModalWindowDimBg, WithAlpha(Navy, 0.60f)),
     ];
 
-    private const int PushedVars = 7;
+    private const int PushedVars = 9;
 
     public static void Push()
     {
@@ -96,6 +100,8 @@ public static class OcelotTheme
         ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, 8f);
         ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 4f);
         ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 1f);
+        ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, ImGuiHelpers.ScaledVector2(6f, 4f));
+        ImGui.PushStyleVar(ImGuiStyleVar.ItemSpacing, ImGuiHelpers.ScaledVector2(7f, 5f));
         ImGui.PushStyleVar(ImGuiStyleVar.PopupRounding, 8f);
         ImGui.PushStyleVar(ImGuiStyleVar.GrabRounding, 4f);
         ImGui.PushStyleVar(ImGuiStyleVar.ScrollbarRounding, 6f);

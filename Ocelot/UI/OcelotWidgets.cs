@@ -94,11 +94,30 @@ public static class OcelotWidgets
             float padding = CardPadding;
             ImGui.Spacing();
             ImGui.Unindent(padding);
-            ImGui.TextColored(highlighted ? OcelotTheme.GoldBright : OcelotTheme.Slate, title.ToUpperInvariant());
+            ImGui.TextColored(highlighted ? OcelotTheme.GoldBright : OcelotUi.Header, title.ToUpperInvariant());
             ImGui.Indent(padding);
         }
 
-        return new CardScope(highlighted ? OcelotTheme.Gold : OcelotTheme.Control);
+        return new CardScope(highlighted ? OcelotTheme.GoldBright : OcelotTheme.PanelBorder);
+    }
+
+    public static void PageText(string text)
+    {
+        ImGui.Unindent(CardPadding);
+        using (ImRaii.PushColor(ImGuiCol.Text, OcelotTheme.Slate))
+        {
+            ImGui.TextWrapped(text);
+        }
+
+        ImGui.Indent(CardPadding);
+        ImGui.Spacing();
+    }
+
+    public static void TabUnderline()
+    {
+        Vector2 min = ImGui.GetItemRectMin();
+        Vector2 max = ImGui.GetItemRectMax();
+        ImGui.GetWindowDrawList().AddRectFilled(new Vector2(min.X, max.Y - (2f * Scale)), max, ToU32(OcelotTheme.Gold));
     }
 
     public static void DrawCard(Vector2 min, Vector2 max, Vector4 border)
@@ -151,7 +170,8 @@ public static class OcelotWidgets
         using var colors = ImRaii.PushColor(ImGuiCol.Header, Vector4.Zero)
             .Push(ImGuiCol.HeaderHovered, OcelotTheme.Control with { W = 0.4f })
             .Push(ImGuiCol.HeaderActive, OcelotTheme.Control with { W = 0.6f })
-            .Push(ImGuiCol.Text, OcelotTheme.Slate);
+            .Push(ImGuiCol.Text, OcelotUi.Header);
+        using var border = ImRaii.PushStyle(ImGuiStyleVar.FrameBorderSize, 0f);
         return ImGui.CollapsingHeader($"{label.ToUpperInvariant()}###{id}", ImGuiTreeNodeFlags.DefaultOpen);
     }
 
@@ -241,7 +261,7 @@ public static class OcelotWidgets
                 else if (heading.Length > 0)
                 {
                     ImGui.SetWindowFontScale(0.85f);
-                    ImGui.TextColored(OcelotTheme.Slate, heading.ToUpperInvariant());
+                    ImGui.TextColored(OcelotUi.Header, heading.ToUpperInvariant());
                     ImGui.SetWindowFontScale(1f);
                 }
             }
@@ -273,7 +293,7 @@ public static class OcelotWidgets
             ToU32(OcelotTheme.NavyDark),
             style.WindowRounding,
             ImDrawFlags.RoundCornersBottomLeft);
-        drawList.AddLine(new Vector2(right, top), new Vector2(right, bottom), ToU32(OcelotTheme.Control));
+        drawList.AddLine(new Vector2(right, top), new Vector2(right, bottom), ToU32(OcelotTheme.Border));
         drawList.PopClipRect();
     }
 
@@ -477,10 +497,10 @@ public static class OcelotWidgets
             float left = ImGui.GetCursorPosX() + padding;
             float right = ImGui.GetContentRegionMax().X - padding;
             float barHeight = 46f * Scale;
-            ImGui.SetCursorPos(new Vector2(left, top + ((barHeight - ImGui.GetTextLineHeight()) / 2f)));
-            ImGui.TextUnformatted(title);
-            ImGui.SameLine();
-            ImGui.SetCursorPosX(right - ImGui.CalcTextSize(version).X);
+            float textTop = top + ((barHeight - ImGui.GetTextLineHeight()) / 2f);
+            ImGui.SetCursorPos(new Vector2(left, textTop));
+            ImGui.TextColored(OcelotTheme.GoldBright, title);
+            ImGui.SetCursorPos(new Vector2(right - ImGui.CalcTextSize(version).X, textTop));
             ImGui.TextColored(OcelotTheme.Slate, version);
 
             ImGui.SetCursorPos(new Vector2(left, top + barHeight));

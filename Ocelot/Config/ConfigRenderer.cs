@@ -292,10 +292,7 @@ public class ConfigRenderer : IConfigRenderer
         var descriptionKey = page.Config.GetTooltipKey();
         if (found == null && translator.Has(descriptionKey))
         {
-            ImGui.PushStyleColor(ImGuiCol.Text, OcelotUi.Muted);
-            ImGui.TextWrapped(translator.T(descriptionKey));
-            ImGui.PopStyleColor();
-            ImGui.Spacing();
+            OcelotWidgets.PageText(translator.T(descriptionKey));
         }
 
         // Long labels are cut off at ImGui's default control width.

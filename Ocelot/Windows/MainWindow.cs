@@ -22,7 +22,7 @@ public sealed class MainWindow : OcelotWindow, IMainWindow, IDisposable
 
     private static readonly WindowSizeConstraints FullConstraints = new()
     {
-        MinimumSize = new Vector2(490, 320),
+        MinimumSize = new Vector2(510, 320),
         MaximumSize = new Vector2(float.MaxValue, float.MaxValue),
     };
 
