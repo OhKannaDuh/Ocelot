@@ -22,7 +22,7 @@ public sealed class ConfigWindow : OcelotWindow, IConfigWindow, IDisposable
         SizeCondition = ImGuiCond.FirstUseEver;
         SizeConstraints = new WindowSizeConstraints
         {
-            MinimumSize = new Vector2(520, 360),
+            MinimumSize = new Vector2(600, 360),
             MaximumSize = new Vector2(float.MaxValue, float.MaxValue),
         };
 

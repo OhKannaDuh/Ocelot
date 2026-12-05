@@ -5,6 +5,7 @@ namespace Ocelot.UI;
 
 public static class OcelotTheme
 {
+    public static readonly Vector4 NavyDark = Rgb(0x0B, 0x12, 0x1E);
     public static readonly Vector4 Navy = Rgb(0x0F, 0x18, 0x27);
     public static readonly Vector4 NavyRaised = Rgb(0x18, 0x24, 0x3A);
     public static readonly Vector4 Gold = Rgb(0xD0, 0x9E, 0x43);
@@ -18,7 +19,7 @@ public static class OcelotTheme
     public static readonly Vector4 ControlActive = Rgb(0x41, 0x5A, 0x86);
 
     public static readonly Vector4 PanelBg = WithAlpha(NavyRaised, 0.70f);
-    public static readonly Vector4 PanelBorder = WithAlpha(GoldDark, 0.65f);
+    public static readonly Vector4 PanelBorder = Control;
 
     private static readonly (ImGuiCol Col, Vector4 Color)[] Colors =
     [
@@ -27,16 +28,16 @@ public static class OcelotTheme
         (ImGuiCol.WindowBg, WithAlpha(Navy, 0.97f)),
         (ImGuiCol.ChildBg, Vector4.Zero),
         (ImGuiCol.PopupBg, WithAlpha(Navy, 0.98f)),
-        (ImGuiCol.Border, WithAlpha(GoldDark, 0.55f)),
+        (ImGuiCol.Border, ControlHover),
         (ImGuiCol.BorderShadow, Vector4.Zero),
 
         (ImGuiCol.FrameBg, Control),
         (ImGuiCol.FrameBgHovered, ControlHover),
         (ImGuiCol.FrameBgActive, ControlActive),
 
-        (ImGuiCol.TitleBg, Navy),
-        (ImGuiCol.TitleBgActive, NavyRaised),
-        (ImGuiCol.TitleBgCollapsed, WithAlpha(Navy, 0.85f)),
+        (ImGuiCol.TitleBg, NavyDark),
+        (ImGuiCol.TitleBgActive, NavyDark),
+        (ImGuiCol.TitleBgCollapsed, NavyDark),
         (ImGuiCol.MenuBarBg, NavyRaised),
 
         (ImGuiCol.ScrollbarBg, WithAlpha(Navy, 0.60f)),
@@ -62,7 +63,7 @@ public static class OcelotTheme
         (ImGuiCol.TabUnfocused, NavyRaised),
         (ImGuiCol.TabUnfocusedActive, WithAlpha(GoldDark, 0.60f)),
 
-        (ImGuiCol.Separator, WithAlpha(GoldDark, 0.50f)),
+        (ImGuiCol.Separator, Control),
         (ImGuiCol.SeparatorHovered, Gold),
         (ImGuiCol.SeparatorActive, GoldBright),
 
@@ -86,9 +87,7 @@ public static class OcelotTheme
         (ImGuiCol.ModalWindowDimBg, WithAlpha(Navy, 0.60f)),
     ];
 
-    public static bool Enabled { get; set; } = true;
-
-    private const int PushedVars = 6;
+    private const int PushedVars = 7;
 
     public static void Push()
     {
@@ -97,9 +96,10 @@ public static class OcelotTheme
             ImGui.PushStyleColor(col, color);
         }
 
-        ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, 6f);
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowRounding, 8f);
         ImGui.PushStyleVar(ImGuiStyleVar.FrameRounding, 4f);
-        ImGui.PushStyleVar(ImGuiStyleVar.PopupRounding, 4f);
+        ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 1f);
+        ImGui.PushStyleVar(ImGuiStyleVar.PopupRounding, 8f);
         ImGui.PushStyleVar(ImGuiStyleVar.GrabRounding, 4f);
         ImGui.PushStyleVar(ImGuiStyleVar.ScrollbarRounding, 6f);
         ImGui.PushStyleVar(ImGuiStyleVar.TabRounding, 4f);
