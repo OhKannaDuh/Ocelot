@@ -18,9 +18,6 @@ public static class OcelotTheme
     public static readonly Vector4 ControlHover = Rgb(0x36, 0x4C, 0x73);
     public static readonly Vector4 ControlActive = Rgb(0x41, 0x5A, 0x86);
 
-    public static readonly Vector4 PanelBg = WithAlpha(NavyRaised, 0.70f);
-    public static readonly Vector4 PanelBorder = Control;
-
     private static readonly (ImGuiCol Col, Vector4 Color)[] Colors =
     [
         (ImGuiCol.Text, Ivory),
@@ -57,11 +54,11 @@ public static class OcelotTheme
         (ImGuiCol.HeaderHovered, WithAlpha(Gold, 0.40f)),
         (ImGuiCol.HeaderActive, WithAlpha(GoldDark, 0.90f)),
 
-        (ImGuiCol.Tab, NavyRaised),
-        (ImGuiCol.TabHovered, WithAlpha(Gold, 0.40f)),
-        (ImGuiCol.TabActive, WithAlpha(GoldDark, 0.90f)),
-        (ImGuiCol.TabUnfocused, NavyRaised),
-        (ImGuiCol.TabUnfocusedActive, WithAlpha(GoldDark, 0.60f)),
+        (ImGuiCol.Tab, Vector4.Zero),
+        (ImGuiCol.TabHovered, Control),
+        (ImGuiCol.TabActive, WithAlpha(Gold, 0.20f)),
+        (ImGuiCol.TabUnfocused, Vector4.Zero),
+        (ImGuiCol.TabUnfocusedActive, WithAlpha(Gold, 0.20f)),
 
         (ImGuiCol.Separator, Control),
         (ImGuiCol.SeparatorHovered, Gold),

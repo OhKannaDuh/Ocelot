@@ -101,6 +101,82 @@ public static class OcelotWidgets
         return new CardScope(highlighted ? OcelotTheme.Gold : OcelotTheme.Control);
     }
 
+    public static void DrawCard(Vector2 min, Vector2 max, Vector4 border)
+    {
+        ImDrawListPtr drawList = ImGui.GetWindowDrawList();
+        float rounding = 6f * Scale;
+        for (int i = 5; i >= 1; i--)
+        {
+            float spread = 1.5f * Scale * i;
+            Vector2 drop = new(0f, 3f * Scale);
+            drawList.AddRectFilled(
+                min + drop - new Vector2(spread),
+                max + drop + new Vector2(spread),
+                ToU32(new Vector4(0f, 0f, 0f, 0.04f)),
+                rounding + spread);
+        }
+
+        drawList.AddRectFilled(min, max, ToU32(OcelotTheme.NavyRaised), rounding);
+        drawList.AddRect(min, max, ToU32(border), rounding);
+    }
+
+    public static void TitleBarPill(string windowTitle, string text, Vector4 color)
+    {
+        ImGuiStylePtr style = ImGui.GetStyle();
+        float barHeight = ImGui.GetFrameHeight();
+        Vector2 window = ImGui.GetWindowPos();
+        Vector2 textSize = ImGui.CalcTextSize(text);
+        float dot = 3f * Scale;
+        float padding = 7f * Scale;
+        float height = Math.Min(textSize.Y + (3f * Scale), barHeight - (4f * Scale));
+        float arrow = style.WindowMenuButtonPosition == ImGuiDir.Left ? ImGui.GetFontSize() + style.ItemInnerSpacing.X : 0f;
+        Vector2 min = window + new Vector2(
+            style.FramePadding.X + arrow + ImGui.CalcTextSize(windowTitle).X + (10f * Scale),
+            (barHeight - height) / 2f);
+        Vector2 max = min + new Vector2((padding * 2f) + (dot * 2f) + (4f * Scale) + textSize.X, height);
+
+        ImDrawListPtr drawList = ImGui.GetWindowDrawList();
+        drawList.PushClipRect(window, window + new Vector2(ImGui.GetWindowWidth(), barHeight), false);
+        drawList.AddRectFilled(min, max, ToU32(color with { W = 0.15f }), height / 2f);
+        drawList.AddCircleFilled(new Vector2(min.X + padding + dot, (min.Y + max.Y) / 2f), dot, ToU32(color));
+        drawList.AddText(
+            new Vector2(max.X - padding - textSize.X, min.Y + ((height - textSize.Y) / 2f)),
+            ToU32(color),
+            text);
+        drawList.PopClipRect();
+    }
+
+    public static bool SectionHeader(string label, string id)
+    {
+        using var colors = ImRaii.PushColor(ImGuiCol.Header, Vector4.Zero)
+            .Push(ImGuiCol.HeaderHovered, OcelotTheme.Control with { W = 0.4f })
+            .Push(ImGuiCol.HeaderActive, OcelotTheme.Control with { W = 0.6f })
+            .Push(ImGuiCol.Text, OcelotTheme.Slate);
+        return ImGui.CollapsingHeader($"{label.ToUpperInvariant()}###{id}", ImGuiTreeNodeFlags.DefaultOpen);
+    }
+
+    public static int Switch(string id, int selected, params string[] labels)
+    {
+        using var spacing = ImRaii.PushStyle(ImGuiStyleVar.ItemSpacing, ImGui.GetStyle().ItemSpacing with { X = Scale });
+        int result = selected;
+        for (int i = 0; i < labels.Length; i++)
+        {
+            if (i > 0)
+            {
+                ImGui.SameLine();
+            }
+
+            using var colors = ImRaii.PushColor(ImGuiCol.Button, i == selected ? OcelotTheme.Gold with { W = 0.2f } : OcelotTheme.NavyDark)
+                .Push(ImGuiCol.Text, i == selected ? OcelotTheme.GoldBright : OcelotTheme.Slate);
+            if (ImGui.Button($"{labels[i]}###{id}{i}"))
+            {
+                result = i;
+            }
+        }
+
+        return result;
+    }
+
     private static void DrawSearch(string id, MenuState state, MenuTexts texts, float rowHeight)
     {
         if (state.Collapsed)
@@ -459,20 +535,7 @@ public static class OcelotWidgets
 
             ImDrawListPtr drawList = ImGui.GetWindowDrawList();
             drawList.ChannelsSetCurrent(0);
-            float rounding = 6f * Scale;
-            for (int i = 5; i >= 1; i--)
-            {
-                float spread = 1.5f * Scale * i;
-                Vector2 drop = new(0f, 3f * Scale);
-                drawList.AddRectFilled(
-                    min + drop - new Vector2(spread),
-                    max + drop + new Vector2(spread),
-                    ToU32(new Vector4(0f, 0f, 0f, 0.04f)),
-                    rounding + spread);
-            }
-
-            drawList.AddRectFilled(min, max, ToU32(OcelotTheme.NavyRaised), rounding);
-            drawList.AddRect(min, max, ToU32(border), rounding);
+            DrawCard(min, max, border);
             drawList.ChannelsMerge();
 
             ImGui.SetCursorScreenPos(new Vector2(min.X + padding, max.Y));

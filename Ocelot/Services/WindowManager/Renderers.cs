@@ -5,6 +5,12 @@ public interface IMainRenderer
     void Render();
 
     string? ConfigGroup => null;
+
+    bool Minimized
+    {
+        get => false;
+        set { }
+    }
 }
 
 public class NullMainRenderer : IMainRenderer
