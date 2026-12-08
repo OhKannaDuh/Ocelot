@@ -1,11 +1,8 @@
 using Dalamud.Plugin;
-using Dalamud.Plugin.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Ocelot.Lifecycle;
 using Ocelot.Services;
 using Ocelot.Services.Translation;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace Ocelot;
 
@@ -17,7 +14,7 @@ public abstract class OcelotPlugin : IAsyncDalamudPlugin
 
     public abstract string Name { get; }
 
-    protected OcelotPlugin(IDalamudPluginInterface plugin, IPluginLog logger)
+    protected OcelotPlugin(IDalamudPluginInterface plugin)
     {
         this.plugin = plugin;
     }

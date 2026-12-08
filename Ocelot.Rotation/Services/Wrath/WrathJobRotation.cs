@@ -296,7 +296,7 @@ public sealed class WrathJobRotation(
 
         // With a new lease, Auto-Rotation must be on again before settings are sent.
         if (!InvokeWithLeaseRecovery(
-                id => ApplyFarmingDefaultsTo(id),
+                ApplyFarmingDefaultsTo,
                 rearmAutoRotationAfterDrop: true))
         {
             return;

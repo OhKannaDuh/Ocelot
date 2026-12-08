@@ -1,7 +1,6 @@
 using Dalamud.Interface.Windowing;
 using Dalamud.Plugin;
 using Ocelot.Lifecycle;
-using Ocelot.Services.Logger;
 using Ocelot.Windows;
 using IWindow = Ocelot.Windows.IWindow;
 
@@ -20,7 +19,6 @@ public class WindowManager : IWindowManager, IOnRender, IDisposable
     public WindowManager(
         IDalamudPluginInterface plugin,
         IEnumerable<IWindow> windows,
-        ILogger<WindowManager> logger,
         IMainWindow? mainWindow = null,
         IConfigWindow? configWindow = null)
     {

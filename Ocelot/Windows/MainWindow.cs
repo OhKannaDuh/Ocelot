@@ -3,7 +3,6 @@ using Dalamud.Bindings.ImGui;
 using Dalamud.Interface;
 using Dalamud.Interface.Utility;
 using Dalamud.Interface.Windowing;
-using Microsoft.Extensions.DependencyInjection;
 using Ocelot.Services.Translation;
 using Ocelot.Services.Translation.Extensions;
 using Ocelot.Services.WindowManager;
@@ -15,8 +14,6 @@ public sealed class MainWindow : OcelotWindow, IMainWindow, IDisposable
     private readonly IMainRenderer renderer;
 
     private readonly ITranslator translator;
-
-    private readonly IConfigWindow configWindow;
 
     private static readonly Vector2 DefaultSize = new(540, 680);
 
@@ -43,7 +40,6 @@ public sealed class MainWindow : OcelotWindow, IMainWindow, IDisposable
     {
         this.renderer = renderer;
         this.translator = translator;
-        this.configWindow = configWindow;
 
         Size = DefaultSize;
         SizeCondition = ImGuiCond.FirstUseEver;

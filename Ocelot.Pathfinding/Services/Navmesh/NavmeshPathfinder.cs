@@ -62,7 +62,7 @@ public class NavmeshPathfinder(
     {
         if (!nav.IsNavmeshReady())
         {
-            return new Path([], config, this);
+            return new Path([], config);
         }
 
         Task<List<Vector3>> task;
@@ -86,12 +86,12 @@ public class NavmeshPathfinder(
         try
         {
             var points = await task.WaitAsync(PathfindTimeout).ConfigureAwait(false);
-            return new Path(points, config, this);
+            return new Path(points, config);
         }
         // vnavmesh cancels a query on a mesh reload or zone change; an empty path counts as unreachable.
         catch (Exception)
         {
-            return new Path([], config, this);
+            return new Path([], config);
         }
     }
 

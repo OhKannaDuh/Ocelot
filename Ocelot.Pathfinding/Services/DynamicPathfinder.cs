@@ -63,7 +63,7 @@ public class DynamicPathfinder(
 
     public Task<Path> Pathfind(PathfinderConfig config)
     {
-        return current == null ? Task.FromResult(Path.Blank(this)) : current.Pathfind(config);
+        return current == null ? Task.FromResult(Path.Blank()) : current.Pathfind(config);
     }
 
     public void FollowPath(Path path)
