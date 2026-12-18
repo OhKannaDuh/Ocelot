@@ -1,8 +1,8 @@
 ﻿using System.Reflection;
+using Genesis;
 using Ocelot.Config.Fields;
 using Ocelot.Extensions;
 using Ocelot.Services.Translation;
-using Ocelot.UI;
 
 namespace Ocelot.Config.Renderers;
 
@@ -18,21 +18,13 @@ public sealed class CheckboxRenderer : IFieldRenderer<CheckboxAttribute>
 
         var value = (bool)(prop.GetValue(target) ?? false);
 
-        OcelotUi.PushFieldStyle();
-        try
-        {
-            var changed = OcelotWidgets.SwitchRow(prop.Label(owner, translator), ref value, () => prop.Tooltip(owner, translator));
+        var changed = Widgets.SwitchRow(prop.Label(owner, translator), ref value, prop.Help(owner, translator), disabledHelp: prop.DisabledHelp(owner, translator));
 
-            if (changed)
-            {
-                prop.SetValue(target, value);
-            }
-
-            return changed;
-        }
-        finally
+        if (changed)
         {
-            OcelotUi.PopFieldStyle();
+            prop.SetValue(target, value);
         }
+
+        return changed;
     }
 }

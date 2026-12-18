@@ -6,6 +6,7 @@ using Dalamud.Interface.Textures.TextureWraps;
 using Dalamud.Interface.Utility.Raii;
 using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
+using Genesis;
 using Microsoft.Extensions.DependencyInjection;
 using Ocelot.Config.Fields;
 using Ocelot.Config.Renderers;
@@ -293,7 +294,6 @@ public class ConfigRenderer : IConfigRenderer
         var found = matches?.GetValueOrDefault(page.Id).Cards;
 
         var dirty = false;
-        var first = true;
         for (var i = 0; i < cards.Count; i++)
         {
             if (found?.Contains(i) == false)
@@ -301,13 +301,7 @@ public class ConfigRenderer : IConfigRenderer
                 continue;
             }
 
-            if (!first)
-            {
-                ImGui.Dummy(new Vector2(0f, ImGui.GetStyle().ItemSpacing.Y));
-            }
-
-            first = false;
-            using (OcelotWidgets.Card(SectionTitle(type, cards[i]), found != null))
+            using (Widgets.Card(SectionTitle(type, cards[i]), found != null))
             {
                 foreach (var (prop, attr) in cards[i].Fields)
                 {
@@ -349,7 +343,7 @@ public class ConfigRenderer : IConfigRenderer
                 ImGui.GetWindowDrawList().AddLine(
                     top with { X = top.X + (indent * 0.4f) },
                     new Vector2(top.X + (indent * 0.4f), bottom),
-                    ImGui.GetColorU32(OcelotTheme.Control),
+                    ImGui.GetColorU32(Theme.Colors.Control),
                     2f);
             }
         }
