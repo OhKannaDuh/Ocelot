@@ -1,5 +1,4 @@
 ﻿using System.Reflection;
-using Dalamud.Bindings.ImGui;
 using Ocelot.Config.Fields;
 using Ocelot.Extensions;
 using Ocelot.Services.Translation;
@@ -22,10 +21,13 @@ public sealed class IntRangeRenderer : IFieldRenderer<IntRangeAttribute>
         OcelotUi.PushFieldStyle();
         try
         {
-            var changed = ImGui.SliderInt(prop.Label(owner, translator), ref value, attr.Min, attr.Max);
-            value = Math.Clamp(value, attr.Min, attr.Max);
-
-            prop.Tooltip(owner, translator);
+            var changed = OcelotWidgets.NumberRow(
+                prop.Label(owner, translator),
+                ref value,
+                attr.Min,
+                attr.Max,
+                attr.Max - attr.Min >= 1000 ? 100 : 1,
+                () => prop.Tooltip(owner, translator));
 
             if (changed)
             {

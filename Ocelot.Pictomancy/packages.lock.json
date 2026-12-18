@@ -10,9 +10,9 @@
       },
       "KamiToolKit": {
         "type": "Direct",
-        "requested": "[3.0.66, )",
-        "resolved": "3.0.66",
-        "contentHash": "1fsQ/s93rYidmxyBmtE1QEdKD58jJVw8ySy+l9YByY5cQ4yoxJUGp4AiSYlFs141qwqIZOy4kiv5ZsWT+NK5rQ=="
+        "requested": "[1.1.18, )",
+        "resolved": "1.1.18",
+        "contentHash": "Qz/1HFEUHrVhYBw08g7Nf6us2kcKO2tbTDY3KNG/NDOwvH+LEzCYmEhN597osvcl8UKhOzOTZ0eipuoWnQzG4g=="
       },
       "Pictomancy": {
         "type": "Direct",

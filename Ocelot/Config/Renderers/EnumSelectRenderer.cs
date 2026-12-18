@@ -1,5 +1,4 @@
 ﻿using System.Reflection;
-using Dalamud.Bindings.ImGui;
 using Ocelot.Config.Fields;
 using Ocelot.Config.Renderers.Enum;
 using Ocelot.Extensions;
@@ -57,9 +56,7 @@ public class EnumSelectRenderer<TEnum, TDisplay, TFilter>(TDisplay display, TFil
         OcelotUi.PushFieldStyle();
         try
         {
-            var changed = ImGui.Combo(label, ref index, cache.Labels, cache.Labels.Length);
-
-            prop.Tooltip(owner, translator);
+            var changed = OcelotWidgets.ComboRow(label, ref index, cache.Labels, () => prop.Tooltip(owner, translator));
 
             if (changed)
             {

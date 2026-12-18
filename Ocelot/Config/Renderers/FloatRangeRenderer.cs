@@ -1,5 +1,4 @@
 ﻿using System.Reflection;
-using Dalamud.Bindings.ImGui;
 using Ocelot.Config.Fields;
 using Ocelot.Extensions;
 using Ocelot.Services.Translation;
@@ -22,10 +21,14 @@ public sealed class FloatRangeRenderer : IFieldRenderer<FloatRangeAttribute>
         OcelotUi.PushFieldStyle();
         try
         {
-            var changed = ImGui.SliderFloat(prop.Label(owner, translator), ref value, attr.Min, attr.Max, attr.Format);
-            value = Math.Clamp(value, attr.Min, attr.Max);
-
-            prop.Tooltip(owner, translator);
+            var changed = OcelotWidgets.NumberRow(
+                prop.Label(owner, translator),
+                ref value,
+                attr.Min,
+                attr.Max,
+                attr.Format == "%.0f" ? 1f : 0.1f,
+                attr.Format,
+                () => prop.Tooltip(owner, translator));
 
             if (changed)
             {

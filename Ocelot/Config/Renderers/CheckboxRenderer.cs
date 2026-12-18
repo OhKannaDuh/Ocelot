@@ -1,5 +1,4 @@
 ﻿using System.Reflection;
-using Dalamud.Bindings.ImGui;
 using Ocelot.Config.Fields;
 using Ocelot.Extensions;
 using Ocelot.Services.Translation;
@@ -22,9 +21,7 @@ public sealed class CheckboxRenderer : IFieldRenderer<CheckboxAttribute>
         OcelotUi.PushFieldStyle();
         try
         {
-            var changed = ImGui.Checkbox(prop.Label(owner, translator), ref value);
-
-            prop.Tooltip(owner, translator);
+            var changed = OcelotWidgets.SwitchRow(prop.Label(owner, translator), ref value, () => prop.Tooltip(owner, translator));
 
             if (changed)
             {

@@ -50,9 +50,9 @@ public static class OcelotWidgets
             state.Search = string.Empty;
         }
 
-        float rowHeight = 30f * Scale;
+        float rowHeight = 34f * Scale;
         float labelWidth = pages.Select(p => ImGui.CalcTextSize(p.Label).X).DefaultIfEmpty(0f).Max();
-        float width = iconsOnly ? 60f * Scale : MathF.Max(200f * Scale, labelWidth + rowHeight + 44f * Scale);
+        float width = iconsOnly ? 60f * Scale : MathF.Max(200f * Scale, labelWidth + rowHeight + 54f * Scale);
         DrawMenuPanel(width);
 
         using var menu = ImRaii.Child($"{id}Menu", new Vector2(width, 0), false);
@@ -85,32 +85,199 @@ public static class OcelotWidgets
         }
     }
 
-    public static PageScope Page(string id, string title, string version) => new(id, title, version);
+    public static PageScope Page(string id, string title, string? description, FontAwesomeIcon icon, string version) =>
+        new(id, title, description, icon, version);
 
     public static CardScope Card(string? title, bool highlighted = false)
     {
+        var card = new CardScope(highlighted ? OcelotTheme.GoldBright : OcelotTheme.PanelBorder);
         if (title != null)
         {
-            float padding = CardPadding;
+            ImGui.TextColored(highlighted ? OcelotTheme.GoldBright : OcelotUi.Header, title);
             ImGui.Spacing();
-            ImGui.Unindent(padding);
-            ImGui.TextColored(highlighted ? OcelotTheme.GoldBright : OcelotUi.Header, title.ToUpperInvariant());
-            ImGui.Indent(padding);
         }
 
-        return new CardScope(highlighted ? OcelotTheme.GoldBright : OcelotTheme.PanelBorder);
+        return card;
     }
 
-    public static void PageText(string text)
+    // Space the rows keep free on the right, for panels that only pad their left side.
+    public static float RowInset { get; set; }
+
+    public static bool SettingRow(string label, Vector2 controlSize, Func<bool> control, Action? help = null) =>
+        SettingRow(label, controlSize, _ => control(), help);
+
+    public static bool SwitchRow(string label, ref bool value, Action? help = null)
     {
-        ImGui.Unindent(CardPadding);
-        using (ImRaii.PushColor(ImGuiCol.Text, OcelotTheme.Slate))
+        bool on = value;
+        Vector2 size = new Vector2(34f, 20f) * Scale;
+        bool changed = SettingRow(
+            label,
+            size,
+            labelClicked =>
+            {
+                bool clicked = Toggle(size, on) || labelClicked;
+                on ^= clicked;
+                return clicked;
+            },
+            help);
+        value = on;
+        return changed;
+    }
+
+    public static bool ComboRow(string label, ref int index, string[] options, Action? help = null)
+    {
+        int selected = index;
+        float height = ImGui.GetFrameHeight();
+        float widest = options.Select(o => ImGui.CalcTextSize(o).X).DefaultIfEmpty(0f).Max();
+        float width = Math.Clamp(
+            widest + height + (ImGui.GetStyle().FramePadding.X * 2f),
+            120f * Scale,
+            Math.Max(120f * Scale, ImGui.GetContentRegionAvail().X * 0.5f));
+        bool changed = SettingRow(
+            label,
+            new Vector2(width, height),
+            () =>
+            {
+                ImGui.SetNextItemWidth(width);
+                return ImGui.Combo("##value", ref selected, options, options.Length);
+            },
+            help);
+        index = selected;
+        return changed;
+    }
+
+    public static bool NumberRow(string label, ref int value, int min, int max, int step = 1, Action? help = null)
+    {
+        int number = value;
+        bool changed = NumberRow(
+            label,
+            number > min,
+            number < max,
+            direction => number += direction * step,
+            () => ImGui.InputInt("##value", ref number, 0),
+            help);
+        int clamped = Math.Clamp(number, min, max);
+        changed &= clamped != value;
+        value = clamped;
+        return changed;
+    }
+
+    public static bool NumberRow(string label, ref float value, float min, float max, float step, string format, Action? help = null)
+    {
+        float number = value;
+        bool changed = NumberRow(
+            label,
+            number > min,
+            number < max,
+            direction => number += direction * step,
+            () => ImGui.InputFloat("##value", ref number, 0f, 0f, format),
+            help);
+        float clamped = Math.Clamp(number, min, max);
+        changed &= clamped != value;
+        value = clamped;
+        return changed;
+    }
+
+    public static void IconTile(FontAwesomeIcon icon, float size, bool active)
+    {
+        Vector2 pos = ImGui.GetCursorScreenPos();
+        ImGui.Dummy(new Vector2(size));
+        DrawIconTile(icon, pos, size, active ? 1f : 0f);
+    }
+
+    private static void DrawIconTile(FontAwesomeIcon icon, Vector2 pos, float size, float active)
+    {
+        ImDrawListPtr drawList = ImGui.GetWindowDrawList();
+        drawList.AddRectFilled(pos, pos + new Vector2(size), ToU32(OcelotTheme.Gold with { W = 0.14f + (0.86f * active) }), size / 4f);
+        string glyph = icon.ToIconString();
+        using (ImRaii.PushFont(UiBuilder.IconFont))
         {
-            ImGui.TextWrapped(text);
+            float fontSize = ImGui.GetFontSize() * Math.Min(1f, size * 0.55f / ImGui.GetFontSize());
+            Vector2 glyphSize = ImGui.CalcTextSize(glyph) * (fontSize / ImGui.GetFontSize());
+            drawList.AddText(
+                UiBuilder.IconFont,
+                fontSize,
+                pos + ((new Vector2(size) - glyphSize) / 2f),
+                ToU32(Vector4.Lerp(OcelotTheme.GoldBright, OcelotTheme.NavyDark, active)),
+                glyph);
+        }
+    }
+
+    private static bool SettingRow(string label, Vector2 controlSize, Func<bool, bool> control, Action? help)
+    {
+        ImGui.PushID(label);
+        Vector2 start = ImGui.GetCursorPos();
+        float right = start.X + ImGui.GetContentRegionAvail().X - RowInset;
+        float labelWidth = Math.Max(60f * Scale, right - start.X - controlSize.X - OcelotUi.HelpMarkerWidth - (12f * Scale));
+        float textHeight = ImGui.CalcTextSize(label, false, labelWidth).Y;
+        float height = Math.Max(textHeight, controlSize.Y);
+
+        ImGui.SetCursorPosY(start.Y + ((height - textHeight) / 2f));
+        ImGui.PushTextWrapPos(start.X + labelWidth);
+        ImGui.TextUnformatted(label);
+        ImGui.PopTextWrapPos();
+        bool labelClicked = ImGui.IsItemClicked();
+        help?.Invoke();
+
+        ImGui.SetCursorPos(new Vector2(right - controlSize.X, start.Y + ((height - controlSize.Y) / 2f)));
+        bool changed = control(labelClicked);
+
+        ImGui.SetCursorPos(new Vector2(start.X, start.Y + height));
+        ImGui.Dummy(Vector2.Zero);
+        ImGui.PopID();
+        return changed;
+    }
+
+    private static bool NumberRow(string label, bool canLower, bool canRaise, Action<int> move, Func<bool> input, Action? help)
+    {
+        float button = ImGui.GetFrameHeight();
+        float field = ImGui.CalcTextSize("00000").X + (ImGui.GetStyle().FramePadding.X * 2f);
+        float gap = 2f * Scale;
+        return SettingRow(
+            label,
+            new Vector2((button * 2f) + field + (gap * 2f), button),
+            () =>
+            {
+                bool changed = StepButton("-", button, canLower, () => move(-1));
+                ImGui.SameLine(0f, gap);
+                ImGui.SetNextItemWidth(field);
+                changed |= input();
+                ImGui.SameLine(0f, gap);
+                return changed | StepButton("+", button, canRaise, () => move(1));
+            },
+            help);
+    }
+
+    private static bool StepButton(string glyph, float size, bool enabled, Action move)
+    {
+        using var disabled = ImRaii.Disabled(!enabled);
+        ImGui.PushButtonRepeat(true);
+        bool pressed = ImGui.Button(glyph, new Vector2(size));
+        ImGui.PopButtonRepeat();
+        if (pressed)
+        {
+            move();
         }
 
-        ImGui.Indent(CardPadding);
-        ImGui.Spacing();
+        return pressed;
+    }
+
+    private static bool Toggle(Vector2 size, bool on)
+    {
+        Vector2 pos = ImGui.GetCursorScreenPos();
+        bool clicked = ImGui.InvisibleButton("##toggle", size);
+        float hover = Ease("hover", ImGui.IsItemHovered());
+        float progress = Ease("on", on);
+
+        ImDrawListPtr drawList = ImGui.GetWindowDrawList();
+        float radius = size.Y / 2f;
+        Vector4 off = Vector4.Lerp(OcelotTheme.Control, OcelotTheme.ControlActive, hover);
+        drawList.AddRectFilled(pos, pos + size, ToU32(Vector4.Lerp(off, OcelotTheme.Gold, progress)), radius);
+        drawList.AddCircleFilled(
+            pos + new Vector2(radius + ((size.X - size.Y) * progress), radius),
+            radius - (2f * Scale),
+            ToU32(Vector4.Lerp(OcelotTheme.Slate, OcelotTheme.Navy, progress)));
+        return clicked;
     }
 
     public static void TabUnderline()
@@ -123,7 +290,7 @@ public static class OcelotWidgets
     public static void DrawCard(Vector2 min, Vector2 max, Vector4 border)
     {
         ImDrawListPtr drawList = ImGui.GetWindowDrawList();
-        float rounding = 6f * Scale;
+        float rounding = 10f * Scale;
         for (int i = 5; i >= 1; i--)
         {
             float spread = 1.5f * Scale * i;
@@ -139,32 +306,6 @@ public static class OcelotWidgets
         drawList.AddRect(min, max, ToU32(border), rounding);
     }
 
-    public static void TitleBarPill(string windowTitle, string text, Vector4 color)
-    {
-        ImGuiStylePtr style = ImGui.GetStyle();
-        float barHeight = ImGui.GetFrameHeight();
-        Vector2 window = ImGui.GetWindowPos();
-        Vector2 textSize = ImGui.CalcTextSize(text);
-        float dot = 3f * Scale;
-        float padding = 7f * Scale;
-        float height = Math.Min(textSize.Y + (3f * Scale), barHeight - (4f * Scale));
-        float arrow = style.WindowMenuButtonPosition == ImGuiDir.Left ? ImGui.GetFontSize() + style.ItemInnerSpacing.X : 0f;
-        Vector2 min = window + new Vector2(
-            style.FramePadding.X + arrow + ImGui.CalcTextSize(windowTitle).X + (10f * Scale),
-            (barHeight - height) / 2f);
-        Vector2 max = min + new Vector2((padding * 2f) + (dot * 2f) + (4f * Scale) + textSize.X, height);
-
-        ImDrawListPtr drawList = ImGui.GetWindowDrawList();
-        drawList.PushClipRect(window, window + new Vector2(ImGui.GetWindowWidth(), barHeight), false);
-        drawList.AddRectFilled(min, max, ToU32(color with { W = 0.15f }), height / 2f);
-        drawList.AddCircleFilled(new Vector2(min.X + padding + dot, (min.Y + max.Y) / 2f), dot, ToU32(color));
-        drawList.AddText(
-            new Vector2(max.X - padding - textSize.X, min.Y + ((height - textSize.Y) / 2f)),
-            ToU32(color),
-            text);
-        drawList.PopClipRect();
-    }
-
     public static bool SectionHeader(string label, string id)
     {
         using var colors = ImRaii.PushColor(ImGuiCol.Header, Vector4.Zero)
@@ -172,7 +313,7 @@ public static class OcelotWidgets
             .Push(ImGuiCol.HeaderActive, OcelotTheme.Control with { W = 0.6f })
             .Push(ImGuiCol.Text, OcelotUi.Header);
         using var border = ImRaii.PushStyle(ImGuiStyleVar.FrameBorderSize, 0f);
-        return ImGui.CollapsingHeader($"{label.ToUpperInvariant()}###{id}", ImGuiTreeNodeFlags.DefaultOpen);
+        return ImGui.CollapsingHeader($"{label}###{id}", ImGuiTreeNodeFlags.DefaultOpen);
     }
 
     public static int Switch(string id, int selected, params string[] labels)
@@ -260,8 +401,8 @@ public static class OcelotWidgets
                 }
                 else if (heading.Length > 0)
                 {
-                    ImGui.SetWindowFontScale(0.85f);
-                    ImGui.TextColored(OcelotUi.Header, heading.ToUpperInvariant());
+                    ImGui.SetWindowFontScale(0.9f);
+                    ImGui.TextColored(OcelotUi.Header, heading);
                     ImGui.SetWindowFontScale(1f);
                 }
             }
@@ -337,18 +478,15 @@ public static class OcelotWidgets
         ImDrawListPtr drawList = ImGui.GetWindowDrawList();
         float rounding = 8f * Scale;
         drawList.AddRectFilled(pos, pos + size, ToU32(OcelotTheme.Control with { W = 0.6f * hover * (1f - selected) }), rounding);
-        drawList.AddRectFilled(pos, pos + size, ToU32(OcelotTheme.Gold with { W = 0.17f * selected }), rounding);
+        drawList.AddRectFilled(pos, pos + size, ToU32(OcelotTheme.NavyRaised with { W = selected }), rounding);
         if (active)
         {
             navTarget = pos - ImGui.GetWindowPos();
         }
 
-        string glyph = icon.ToIconString();
-        using (ImRaii.PushFont(UiBuilder.IconFont))
-        {
-            Vector4 color = Vector4.Lerp(Vector4.Lerp(OcelotTheme.Slate, OcelotTheme.Ivory, hover), OcelotTheme.GoldBright, selected);
-            drawList.AddText(pos + ((new Vector2(height) - ImGui.CalcTextSize(glyph)) / 2f), ToU32(color), glyph);
-        }
+        float tile = 24f * Scale;
+        float tileLeft = iconsOnly ? (size.X - tile) / 2f : 8f * Scale;
+        DrawIconTile(icon, pos + new Vector2(tileLeft, (height - tile) / 2f), tile, selected);
 
         if (iconsOnly)
         {
@@ -362,7 +500,7 @@ public static class OcelotWidgets
 
         float textY = pos.Y + ((height - ImGui.GetTextLineHeight()) / 2f);
         drawList.AddText(
-            new Vector2(pos.X + height + (2f * Scale), textY),
+            new Vector2(pos.X + tileLeft + tile + (10f * Scale), textY),
             ToU32(Vector4.Lerp(OcelotTheme.Slate, OcelotTheme.Ivory, MathF.Max(hover, selected))),
             label);
         if (badge != null)
@@ -488,19 +626,42 @@ public static class OcelotWidgets
 
         public bool Visible { get; }
 
-        internal PageScope(string id, string title, string version)
+        internal PageScope(string id, string title, string? description, FontAwesomeIcon icon, string version)
         {
             float padding = CardPadding;
             ImGui.BeginGroup();
 
+            const float titleScale = 1.25f;
             float top = ImGui.GetCursorPosY();
             float left = ImGui.GetCursorPosX() + padding;
             float right = ImGui.GetContentRegionMax().X - padding;
-            float barHeight = 46f * Scale;
-            float textTop = top + ((barHeight - ImGui.GetTextLineHeight()) / 2f);
-            ImGui.SetCursorPos(new Vector2(left, textTop));
+            float tile = 40f * Scale;
+            float inset = 8f * Scale;
+            float textLeft = left + tile + (12f * Scale);
+            float versionLeft = right - ImGui.CalcTextSize(version).X;
+            float textRight = versionLeft - (12f * Scale);
+            float titleHeight = ImGui.GetTextLineHeight() * titleScale;
+            float textHeight = titleHeight + (description == null ? 0f : ImGui.CalcTextSize(description, false, textRight - textLeft).Y);
+            float barHeight = Math.Max(tile, textHeight) + (inset * 2f);
+            float textTop = top + ((barHeight - textHeight) / 2f);
+
+            ImGui.SetCursorPos(new Vector2(left, top + ((barHeight - tile) / 2f)));
+            IconTile(icon, tile, false);
+
+            ImGui.SetCursorPos(new Vector2(textLeft, textTop));
+            ImGui.SetWindowFontScale(titleScale);
             ImGui.TextColored(OcelotTheme.GoldBright, title);
-            ImGui.SetCursorPos(new Vector2(right - ImGui.CalcTextSize(version).X, textTop));
+            ImGui.SetWindowFontScale(1f);
+
+            if (description != null)
+            {
+                ImGui.SetCursorPos(new Vector2(textLeft, textTop + titleHeight));
+                ImGui.PushTextWrapPos(textRight);
+                ImGui.TextColored(OcelotTheme.Slate, description);
+                ImGui.PopTextWrapPos();
+            }
+
+            ImGui.SetCursorPos(new Vector2(versionLeft, textTop + ((titleHeight - ImGui.GetTextLineHeight()) / 2f)));
             ImGui.TextColored(OcelotTheme.Slate, version);
 
             ImGui.SetCursorPos(new Vector2(left, top + barHeight));
