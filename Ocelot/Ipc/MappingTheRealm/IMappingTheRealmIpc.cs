@@ -44,22 +44,4 @@ public sealed record MovementOptions
     public static readonly MovementOptions OnFoot = new() { UseMount = false };
 
     public bool? UseMount { get; init; }
-
-    public bool? UseMountRoulette { get; init; }
-
-    public uint? MountId { get; init; }
-
-    public bool? UseFlight { get; init; }
-
-    public bool? UseSprint { get; init; }
-
-    public uint? MinMountDistance { get; init; }
-
-    public uint? MinRunDistance { get; init; }
-
-    public bool? UseAetherytes { get; init; }
-
-    public bool? UseAethernet { get; init; }
-
-    public bool? UseWarps { get; init; }
 }
