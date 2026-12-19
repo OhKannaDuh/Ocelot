@@ -6,15 +6,25 @@ public interface IMappingTheRealmIpc
 {
     bool IsAvailable { get; }
 
-    bool HasPartialPaths { get; }
+    bool IsMeshReady();
 
     bool IsPathing();
+
+    bool IsPathingForCaller();
+
+    bool IsPathfinding();
+
+    Vector3? GetNearestPointOnMesh(Vector3 point, float horizontalRange, float verticalRange);
+
+    Vector3? GetFloor(Vector3 point, float radius);
+
+    Task<Vector3[]> CalculatePath(Vector3 from, Vector3 to, CancellationToken token);
 
     MappingTheRealmMovement GetMovement();
 
     Task PathTo(uint territory, Vector3 position, CancellationToken token, MovementOptions? options = null);
 
-    Task<Vector3> PathToAllowPartial(uint territory, Vector3 position, CancellationToken token, MovementOptions? options = null);
+    Task PathToAllowPartial(uint territory, Vector3 position, CancellationToken token, MovementOptions? options = null);
 
     Task PathToArea(uint territory, Vector3 center, float radius, bool includeHeight, CancellationToken token, MovementOptions? options = null);
 
@@ -23,9 +33,9 @@ public interface IMappingTheRealmIpc
     void Stop();
 }
 
-public readonly record struct MappingTheRealmMovement(bool UseMount, uint MountId, bool UseSprint)
+public readonly record struct MappingTheRealmMovement(bool UseMount, uint MountId)
 {
-    public static readonly MappingTheRealmMovement Default = new(true, 0, true);
+    public static readonly MappingTheRealmMovement Default = new(true, 0);
 }
 
 // Field names must match MappingTheRealm's MovementOptions; they are copied over by name.

@@ -1,4 +1,4 @@
-﻿using Ocelot.Pathfinding.Services.Navmesh;
+﻿using Ocelot.Pathfinding.Services.MappingTheRealm;
 
 namespace Ocelot.Pathfinding.Services;
 
@@ -13,7 +13,7 @@ public class PathfindingPriorityService : IPathfindingPriorityService
     {
         return
         [
-            NavmeshPathfindingProvider.Key,
+            MappingTheRealmPathfindingProvider.Key,
         ];
     }
 }

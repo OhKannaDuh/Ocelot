@@ -1,7 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Ocelot.Chain.Middleware.Chain;
 using Ocelot.Chain.Middleware.Step;
-using Ocelot.Chain.Recipes;
 using Ocelot.Chain.Thread;
 
 namespace Ocelot.Chain.Services;
@@ -21,7 +20,5 @@ public static class IServiceCollectionExtensions
         services.AddTransient<LogStepMiddleware>();
         services.AddTransient<RetryStepMiddleware>();
         services.AddTransient<RunOnMainThreadMiddleware>();
-
-        services.AddSingleton<PathfindToChain>();
     }
 }

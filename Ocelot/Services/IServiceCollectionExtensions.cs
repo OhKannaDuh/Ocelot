@@ -10,7 +10,6 @@ using Ocelot.Ipc.BossMod;
 using Ocelot.Ipc.Lifestream;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.PandorasBox;
-using Ocelot.Ipc.VNavmesh;
 using Ocelot.Ipc.RotationSolverReborn;
 using Ocelot.Lifecycle;
 using Ocelot.Lifecycle.Hosts;
@@ -62,7 +61,6 @@ public static class IServiceCollectionExtensions
         services.AddSingleton<IPlayer, Player>();
         services.AddSingleton<IPluginStatus, PluginStatus.PluginStatus>();
 
-        services.AddSingleton<IVNavmeshIpc, VNavmeshIpc>();
         services.AddSingleton<IBossModIpc, BossModIpc>();
         services.AddSingleton<IRotationSolverRebornIpc, RotationSolverRebornIpc>();
         services.AddSingleton<ILifestreamIpc, LifestreamIpc>();

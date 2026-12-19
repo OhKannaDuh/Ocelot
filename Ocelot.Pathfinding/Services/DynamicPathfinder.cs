@@ -1,8 +1,6 @@
-﻿using System.Numerics;
-using Ocelot.Lifecycle;
+﻿using Ocelot.Lifecycle;
 using Ocelot.Services.Logger;
 using Ocelot.Services.Pathfinding;
-using Path = Ocelot.Services.Pathfinding.Path;
 
 namespace Ocelot.Pathfinding.Services;
 
@@ -53,27 +51,6 @@ public class DynamicPathfinder(
     public PathfindingState GetState()
     {
         return current?.GetState() ?? PathfindingState.Idle;
-    }
-
-
-    public bool PathfindAndMoveTo(PathfinderConfig config)
-    {
-        return current?.PathfindAndMoveTo(config) ?? false;
-    }
-
-    public Task<Path> Pathfind(PathfinderConfig config)
-    {
-        return current == null ? Task.FromResult(Path.Blank()) : current.Pathfind(config);
-    }
-
-    public void FollowPath(Path path)
-    {
-        current?.FollowPath(path);
-    }
-
-    public Vector3 SnapToMesh(Vector3 point, float extent)
-    {
-        return current?.SnapToMesh(point, extent) ?? point;
     }
 
     public void Stop()
