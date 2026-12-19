@@ -1,6 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
 using Ocelot.Rotation.Services.BossMod;
-using Ocelot.Rotation.Services.RotationSolverReborn;
 using Ocelot.Rotation.Services.Wrath;
 
 namespace Ocelot.Rotation.Services;
@@ -17,11 +16,7 @@ public static class IServiceCollectionExtensions
 
         services.AddSingleton<IJobRotationBackend, WrathJobRotation>();
         services.AddSingleton<IWrathOccultOptionCatalog, WrathOccultOptionCatalog>();
-        services.AddSingleton<IJobRotationBackend, RsrJobRotation>();
-        services.AddSingleton<IJobRotationBackend>(sp =>
-            new BossModFullArJobRotation(sp.GetRequiredService<BossModPresetEngine>(), JobRotationBackendKind.BossMod));
-        services.AddSingleton<IJobRotationBackend>(sp =>
-            new BossModFullArJobRotation(sp.GetRequiredService<BossModPresetEngine>(), JobRotationBackendKind.BossModReborn));
+        services.AddSingleton<IJobRotationBackend, BossModFullArJobRotation>();
 
         services.AddSingleton<ICombatRotationSession, CombatRotationSession>();
     }

@@ -1,10 +1,13 @@
 using Dalamud.Plugin;
 using Dalamud.Plugin.Ipc;
+using Ocelot.Services.PluginStatus;
 
 namespace Ocelot.Ipc.BossMod;
 
-public class BossModIpc(IDalamudPluginInterface plugin) : IBossModIpc
+public class BossModIpc(IDalamudPluginInterface plugin, IPluginStatus pluginStatus) : IBossModIpc
 {
+    public const string RebornPlugin = "BossModReborn";
+
     private readonly ICallGateSubscriber<string, bool, bool> create =
         plugin.GetIpcSubscriber<string, bool, bool>("BossMod.Presets.Create");
 
@@ -41,7 +44,12 @@ public class BossModIpc(IDalamudPluginInterface plugin) : IBossModIpc
         {
             try
             {
-                return create.HasFunction && setActive.HasFunction && clearActive.HasFunction;
+                // Reborn answers the same IPC names, so without this BOCCHI would drive Reborn.
+                return create.HasFunction
+                    && setActive.HasFunction
+                    && clearActive.HasFunction
+                    && pluginStatus.IsLoaded("BossMod")
+                    && !pluginStatus.IsLoaded(RebornPlugin);
             }
             catch
             {

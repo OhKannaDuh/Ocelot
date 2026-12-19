@@ -10,7 +10,6 @@ using Ocelot.Ipc.BossMod;
 using Ocelot.Ipc.Lifestream;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.PandorasBox;
-using Ocelot.Ipc.RotationSolverReborn;
 using Ocelot.Lifecycle;
 using Ocelot.Lifecycle.Hosts;
 using Ocelot.Services.ClientState;
@@ -62,7 +61,6 @@ public static class IServiceCollectionExtensions
         services.AddSingleton<IPluginStatus, PluginStatus.PluginStatus>();
 
         services.AddSingleton<IBossModIpc, BossModIpc>();
-        services.AddSingleton<IRotationSolverRebornIpc, RotationSolverRebornIpc>();
         services.AddSingleton<ILifestreamIpc, LifestreamIpc>();
         services.AddSingleton<IMappingTheRealmIpc, MappingTheRealmIpc>();
         services.AddSingleton<IPandorasBoxIpc, PandorasBoxIpc>();

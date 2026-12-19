@@ -11,9 +11,7 @@ public enum JobRotationBackendKind
 {
     None = 0,
     Wrath = 1,
-    RotationSolverReborn = 2,
     BossMod = 3,
-    BossModReborn = 4,
 }
 
 public enum CombatAiKind
@@ -42,11 +40,7 @@ public static class JobRotationBackendKeys
 {
     public const string Wrath = "WrathCombo";
 
-    public const string RotationSolverReborn = "RotationSolver";
-
     public const string BossMod = "BossMod";
-
-    public const string BossModReborn = "BossModReborn";
 }
 
 public readonly record struct JobRotationSessionOptions(

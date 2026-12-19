@@ -17,9 +17,9 @@ public sealed class BossModMiscAiBackend(BossModPresetEngine engine) : ICombatAi
     public bool TryEnsurePresets(out string? storedJson) => engine.TryEnsureMiscAiPresets(out storedJson);
 }
 
-public sealed class BossModFullArJobRotation(BossModPresetEngine engine, JobRotationBackendKind kind) : IJobRotationBackend
+public sealed class BossModFullArJobRotation(BossModPresetEngine engine) : IJobRotationBackend
 {
-    public JobRotationBackendKind Kind => kind;
+    public JobRotationBackendKind Kind => JobRotationBackendKind.BossMod;
 
     public void Prepare(JobRotationSessionOptions options)
     {
