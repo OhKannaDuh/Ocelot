@@ -12,6 +12,8 @@ public interface IMappingTheRealmIpc
 
     bool IsPathingForCaller();
 
+    bool IsMoving();
+
     bool IsPathfinding();
 
     Vector3? GetNearestPointOnMesh(Vector3 point, float horizontalRange, float verticalRange);

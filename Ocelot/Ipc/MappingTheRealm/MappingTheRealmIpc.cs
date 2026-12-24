@@ -13,6 +13,8 @@ public class MappingTheRealmIpc(IDalamudPluginInterface plugin) : IMappingTheRea
 
     private readonly ICallGateSubscriber<bool> isPathingForCaller = plugin.GetIpcSubscriber<bool>("MappingTheRealm.IsPathingForCaller");
 
+    private readonly ICallGateSubscriber<bool> isMoving = plugin.GetIpcSubscriber<bool>("MappingTheRealm.IsMoving");
+
     private readonly ICallGateSubscriber<bool> isPathfinding = plugin.GetIpcSubscriber<bool>("MappingTheRealm.IsPathfinding");
 
     private readonly ICallGateSubscriber<Vector3, float, float, Vector3?> nearestPointOnMesh =
@@ -49,6 +51,8 @@ public class MappingTheRealmIpc(IDalamudPluginInterface plugin) : IMappingTheRea
     public bool IsPathing() => Ask(isPathing.InvokeFunc);
 
     public bool IsPathingForCaller() => Ask(isPathingForCaller.InvokeFunc);
+
+    public bool IsMoving() => Ask(isMoving.InvokeFunc);
 
     public bool IsPathfinding() => Ask(isPathfinding.InvokeFunc);
 
