@@ -9,13 +9,12 @@ using Ocelot.Extensions;
 
 namespace Ocelot.UI;
 
-// Easing, sliding bar, page fade, gradients and card depth are from WrathCombo.
+// Easing, sliding bar, page fade and card depth are from WrathCombo.
 public static class OcelotWidgets
 {
     private static readonly Dictionary<uint, float> Eased = [];
     private static readonly Dictionary<string, Vector2> NavBars = [];
     private static readonly Dictionary<string, (string Key, float Fade)> PageFades = [];
-    private static readonly List<Vector2> OutlinePoints = [];
     private static Vector2? navTarget;
 
     private static float Scale => ImGuiHelpers.GlobalScale;
@@ -119,12 +118,13 @@ public static class OcelotWidgets
         }
 
         ImGui.InputTextWithHint($"##{id}Search", texts.SearchHint, ref state.Search, 64, ImGuiInputTextFlags.AutoSelectAll);
-        GradientOutline(
+        ImGui.GetWindowDrawList().AddRect(
             ImGui.GetItemRectMin(),
             ImGui.GetItemRectMax(),
+            ToU32(Theme.Colors.Accent.Main with { W = Ease($"{id}SearchFocus", ImGui.IsItemActive()) }),
             ImGui.GetStyle().FrameRounding,
-            1.5f * Scale,
-            Ease($"{id}SearchFocus", ImGui.IsItemActive()));
+            ImDrawFlags.None,
+            1.5f * Scale);
     }
 
     private static void DrawPages(
@@ -191,7 +191,7 @@ public static class OcelotWidgets
         drawList.AddRectFilled(
             new Vector2(left, top),
             new Vector2(right, bottom),
-            ToU32(Theme.Colors.Track),
+            ToU32(Theme.Colors.Panel),
             style.WindowRounding,
             ImDrawFlags.RoundCornersBottomLeft);
         drawList.AddLine(new Vector2(right, top), new Vector2(right, bottom), ToU32(Theme.Colors.PanelBorder));
@@ -238,7 +238,7 @@ public static class OcelotWidgets
         ImDrawListPtr drawList = ImGui.GetWindowDrawList();
         float rounding = 8f * Scale;
         drawList.AddRectFilled(pos, pos + size, ToU32(Theme.Colors.Control with { W = 0.6f * hover * (1f - selected) }), rounding);
-        drawList.AddRectFilled(pos, pos + size, ToU32(Theme.Colors.Panel with { W = Theme.Colors.Panel.W * selected }), rounding);
+        drawList.AddRectFilled(pos, pos + size, ToU32(Theme.Colors.Control with { W = Theme.Colors.Control.W * selected }), rounding);
         if (active)
         {
             navTarget = pos - ImGui.GetWindowPos();
@@ -289,9 +289,7 @@ public static class OcelotWidgets
 
         float barHeight = rowHeight / 2f;
         Vector2 topLeft = ImGui.GetWindowPos() + at + new Vector2(0, (rowHeight - barHeight) / 2f);
-        uint top = ToU32(Theme.Colors.Accent.Bright);
-        uint bottom = ToU32(Theme.Colors.Accent.Dark);
-        ImGui.GetWindowDrawList().AddRectFilledMultiColor(topLeft, topLeft + new Vector2(3f * Scale, barHeight), top, top, bottom, bottom);
+        ImGui.GetWindowDrawList().AddRectFilled(topLeft, topLeft + new Vector2(3f * Scale, barHeight), ToU32(Theme.Colors.Accent.Main));
     }
 
     private static float Step(float rate) => 1f - MathF.Exp(-rate * Math.Min(ImGui.GetIO().DeltaTime, 0.1f));
@@ -326,58 +324,6 @@ public static class OcelotWidgets
         return page.Fade;
     }
 
-    private static void GradientOutline(Vector2 min, Vector2 max, float rounding, float thickness, float alpha)
-    {
-        if (alpha < 0.01f)
-        {
-            return;
-        }
-
-        min += new Vector2(thickness / 2f);
-        max -= new Vector2(thickness / 2f);
-        float width = Math.Max(1f, max.X - min.X);
-        float r = Math.Clamp(rounding - (thickness / 2f), 0f, Math.Min(width, max.Y - min.Y) / 2f);
-
-        List<Vector2> points = OutlinePoints;
-        points.Clear();
-        Vector2 tl = min + new Vector2(r), br = max - new Vector2(r);
-        Vector2 tr = new(br.X, tl.Y), bl = new(tl.X, br.Y);
-        Arc(tl, 180f);
-        Edge(new Vector2(tl.X, min.Y), new Vector2(tr.X, min.Y));
-        Arc(tr, 270f);
-        Arc(br, 0f);
-        Edge(new Vector2(br.X, max.Y), new Vector2(bl.X, max.Y));
-        Arc(bl, 90f);
-
-        ImDrawListPtr drawList = ImGui.GetWindowDrawList();
-        for (int i = 0; i < points.Count; i++)
-        {
-            Vector2 a = points[i], b = points[(i + 1) % points.Count];
-            float at = Math.Clamp((((a.X + b.X) / 2f) - min.X) / width, 0f, 1f);
-            drawList.AddLine(a, b, ToU32(Vector4.Lerp(Theme.Colors.Accent.Bright, Theme.Colors.Accent.Dark, at) with { W = alpha }), thickness);
-        }
-
-        return;
-
-        void Arc(Vector2 centre, float fromDegrees)
-        {
-            for (int i = 0; i <= 6; i++)
-            {
-                (float sin, float cos) = MathF.SinCos((fromDegrees + (15f * i)) * MathF.PI / 180f);
-                points.Add(centre + (new Vector2(cos, sin) * r));
-            }
-        }
-
-        void Edge(Vector2 from, Vector2 to)
-        {
-            int count = Math.Max(1, (int)(Vector2.Distance(from, to) / (10f * Scale)));
-            for (int i = 1; i < count; i++)
-            {
-                points.Add(Vector2.Lerp(from, to, i / (float)count));
-            }
-        }
-    }
-
     private static uint ToU32(Vector4 color) => ImGui.GetColorU32(color);
 
     public sealed class PageScope : IDisposable
@@ -410,7 +356,7 @@ public static class OcelotWidgets
 
             ImGui.SetCursorPos(new Vector2(textLeft, textTop));
             ImGui.SetWindowFontScale(titleScale);
-            ImGui.TextColored(Theme.Colors.Accent.Bright, title);
+            ImGui.TextColored(Theme.Colors.Text, title);
             ImGui.SetWindowFontScale(1f);
 
             if (description != null)
@@ -426,9 +372,7 @@ public static class OcelotWidgets
 
             ImGui.SetCursorPos(new Vector2(left, top + barHeight));
             Vector2 line = ImGui.GetCursorScreenPos();
-            uint bright = ToU32(Theme.Colors.Accent.Bright with { W = 0.85f });
-            uint dim = ToU32(Theme.Colors.Accent.Dark with { W = 0.2f });
-            ImGui.GetWindowDrawList().AddRectFilledMultiColor(line, line + new Vector2(right - left, 1.5f * Scale), bright, dim, dim, bright);
+            ImGui.GetWindowDrawList().AddRectFilled(line, line + new Vector2(right - left, 1.5f * Scale), ToU32(Theme.Colors.PanelBorder));
 
             float progress = PageFade(id, title);
             ImGui.SetCursorPos(new Vector2(left - padding, top + barHeight + (2f * Scale) + ((1f - progress) * 8f * Scale)));

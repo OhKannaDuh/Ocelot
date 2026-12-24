@@ -11,7 +11,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Ocelot.Config.Fields;
 using Ocelot.Config.Renderers;
 using Ocelot.Extensions;
-using Ocelot.Graphics;
 using Ocelot.Services.Translation;
 using Ocelot.Services.WindowManager;
 using Ocelot.UI;
@@ -195,7 +194,7 @@ public class ConfigRenderer : IConfigRenderer
     {
         if (pages.Count == 0)
         {
-            ImGui.TextColored(Color.Red.ToRgba(), "Unable to render config");
+            ImGui.TextColored(Theme.Danger, "Unable to render config");
             return;
         }
 
@@ -331,7 +330,7 @@ public class ConfigRenderer : IConfigRenderer
         }
         catch (Exception ex)
         {
-            ImGui.TextColored(Color.Red.ToRgba(), $"{prop.Name}: {(ex.InnerException ?? ex).Message}");
+            ImGui.TextColored(Theme.Danger, $"{prop.Name}: {(ex.InnerException ?? ex).Message}");
         }
 
         if (indent > 0f)
