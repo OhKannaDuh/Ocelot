@@ -238,7 +238,7 @@ public static class OcelotWidgets
         ImDrawListPtr drawList = ImGui.GetWindowDrawList();
         float rounding = 8f * Scale;
         drawList.AddRectFilled(pos, pos + size, ToU32(Theme.Colors.Control with { W = 0.6f * hover * (1f - selected) }), rounding);
-        drawList.AddRectFilled(pos, pos + size, ToU32(Theme.Colors.Control with { W = Theme.Colors.Control.W * selected }), rounding);
+        drawList.AddRectFilled(pos, pos + size, ToU32(Theme.Colors.Accent.Main with { W = 0.18f * selected }), rounding);
         if (active)
         {
             navTarget = pos - ImGui.GetWindowPos();
