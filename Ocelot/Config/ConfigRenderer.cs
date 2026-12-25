@@ -13,7 +13,6 @@ using Ocelot.Config.Renderers;
 using Ocelot.Extensions;
 using Ocelot.Services.Translation;
 using Ocelot.Services.WindowManager;
-using Ocelot.UI;
 
 namespace Ocelot.Config;
 
@@ -40,7 +39,7 @@ public class ConfigRenderer : IConfigRenderer
 
     private readonly List<Page> pages;
 
-    private readonly OcelotWidgets.MenuState menu = new();
+    private readonly SideMenu menu = new("config");
 
     private readonly Dictionary<Type, (object Renderer, MethodInfo Render)> renderers = [];
 
@@ -201,9 +200,9 @@ public class ConfigRenderer : IConfigRenderer
         UpdateMatches();
 
         var items = pages
-            .Select(p => new OcelotWidgets.MenuPage(Heading(p), p.Id, p.Config.Label(translator), p.Group?.Icon ?? FontAwesomeIcon.Cog))
+            .Select(p => new MenuPage(Heading(p), p.Id, p.Config.Label(translator), p.Group?.Icon ?? FontAwesomeIcon.Cog))
             .ToList();
-        var texts = new OcelotWidgets.MenuTexts(
+        var texts = new MenuTexts(
             plugin.InternalName,
             translator.T("generic.search_settings"),
             translator.T("generic.no_settings_found"),
@@ -211,14 +210,13 @@ public class ConfigRenderer : IConfigRenderer
             translator.T("generic.expand_menu"));
         IDalamudTextureWrap? logo = logoPath == null ? null : textures.GetFromFile(logoPath).GetWrapOrDefault();
 
-        OcelotWidgets.SideMenu("config", items, ref current, menu, texts, logo, matches?.ToDictionary(m => m.Key, m => m.Value.Hits));
-        ImGui.SameLine();
+        menu.Draw(items, ref current, texts, logo, true, matches?.ToDictionary(m => m.Key, m => m.Value.Hits));
 
         var shown = pages.First(p => p.Id == current);
         var version = $"v{plugin.Manifest.AssemblyVersion}";
         var descriptionKey = shown.Config.GetTooltipKey();
         var description = translator.Has(descriptionKey) ? translator.T(descriptionKey) : null;
-        using (var page = OcelotWidgets.Page("config", shown.Config.Label(translator), description, shown.Group?.Icon ?? FontAwesomeIcon.Cog, version))
+        using (var page = menu.Page(shown.Config.Label(translator), version, description))
         {
             if (page.Visible)
             {
@@ -300,12 +298,15 @@ public class ConfigRenderer : IConfigRenderer
                 continue;
             }
 
-            using (Widgets.Card(SectionTitle(type, cards[i]), found != null))
+            if (SectionTitle(type, cards[i]) is { } title)
             {
-                foreach (var (prop, attr) in cards[i].Fields)
-                {
-                    dirty |= RenderCardField(page.Config, type, prop, attr);
-                }
+                Widgets.Section(title);
+            }
+
+            using var wrap = ImRaii.TextWrapPos(ImGui.GetCursorPosX() + Widgets.Available);
+            foreach (var (prop, attr) in cards[i].Fields)
+            {
+                dirty |= RenderCardField(page.Config, type, prop, attr);
             }
         }
 

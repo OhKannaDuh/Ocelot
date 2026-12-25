@@ -18,7 +18,12 @@ public sealed class CheckboxRenderer : IFieldRenderer<CheckboxAttribute>
 
         var value = (bool)(prop.GetValue(target) ?? false);
 
-        var changed = Widgets.SwitchRow(prop.Label(owner, translator), ref value, prop.Help(owner, translator), disabledHelp: prop.DisabledHelp(owner, translator));
+        var label = prop.Label(owner, translator);
+        var help = prop.Help(owner, translator);
+        var disabledHelp = prop.DisabledHelp(owner, translator);
+        var changed = attr.Switch
+            ? Widgets.SwitchRow(label, ref value, help, disabledHelp: disabledHelp)
+            : Widgets.CheckRow(label, ref value, help, disabledHelp: disabledHelp);
 
         if (changed)
         {

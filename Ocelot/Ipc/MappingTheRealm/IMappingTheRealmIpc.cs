@@ -46,4 +46,6 @@ public sealed record MovementOptions
     public static readonly MovementOptions OnFoot = new() { UseMount = false };
 
     public bool? UseMount { get; init; }
+
+    public bool? StayInZone { get; init; }
 }

@@ -2,7 +2,10 @@
 
 namespace Ocelot.Config.Fields;
 
-public class CheckboxAttribute() : UIFieldAttribute(typeof(CheckboxRenderer));
+public class CheckboxAttribute() : UIFieldAttribute(typeof(CheckboxRenderer))
+{
+    public bool Switch { get; init; }
+}
 
 public sealed class IntRangeAttribute(int min, int max) : UIFieldAttribute(typeof(IntRangeRenderer))
 {

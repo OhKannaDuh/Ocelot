@@ -43,8 +43,10 @@ public class MappingTheRealmIpc(IDalamudPluginInterface plugin) : IMappingTheRea
 
     private readonly ICallGateSubscriber<object> stop = plugin.GetIpcSubscriber<object>("MappingTheRealm.Stop");
 
-    // Not ApiVersion: it went back to 1 in 1.2.3.4, so the old plugin reports the higher number.
-    public bool IsAvailable => isPathingForCaller.HasFunction;
+    private readonly ICallGateSubscriber<Task> stopAsync = plugin.GetIpcSubscriber<Task>("MappingTheRealm.StopAsync");
+
+    // Not ApiVersion: versions before 2.0 report 1 or higher too. StopAsync is new in 2.0.
+    public bool IsAvailable => stopAsync.HasFunction;
 
     public bool IsMeshReady() => Ask(() => meshStatus.InvokeFunc().GroundReady);
 
