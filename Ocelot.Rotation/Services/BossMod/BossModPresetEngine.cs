@@ -6,10 +6,6 @@ namespace Ocelot.Rotation.Services.BossMod;
 
 public sealed class BossModPresetEngine(IBossModIpc ipc, IPlayer player, CombatAiPresetNaming naming, Func<DateTime>? clock = null)
 {
-    private const string LegacyAiPresetName = "BOCCHI AI";
-
-    private const string LegacySingleTargetPresetName = "Ocelot Single Target";
-
     private static readonly string[] XanRoleAiModules =
     [
         "BossMod.Autorotation.xan.MeleeAI",
@@ -82,7 +78,6 @@ public sealed class BossModPresetEngine(IBossModIpc ipc, IPlayer player, CombatA
         }
 
         presetKind = kind;
-        DeleteLegacyPresets();
         presetsReady = WriteOwnedPresets(player.IsMelee(), OverwriteExisting);
     }
 
@@ -265,23 +260,6 @@ public sealed class BossModPresetEngine(IBossModIpc ipc, IPlayer player, CombatA
         bakedMovement = null;
     }
 
-    private void DeleteLegacyPresets()
-    {
-        DeletePresetIfPresent(LegacyAiPresetName);
-        DeletePresetIfPresent(LegacySingleTargetPresetName);
-    }
-
-    private void DeletePresetIfPresent(string name)
-    {
-        if (!ipc.IsAvailable || ipc.Get(name) == null)
-        {
-            return;
-        }
-
-        ipc.Deactivate(name);
-        ipc.Delete(name);
-    }
-
     private void DeactivateAllOwnedPresets()
     {
         ipc.Deactivate(naming.FateMiscAi);
@@ -290,7 +268,6 @@ public sealed class BossModPresetEngine(IBossModIpc ipc, IPlayer player, CombatA
         ipc.Deactivate(naming.FateFullAr);
         ipc.Deactivate(naming.CeFullAr);
         ipc.Deactivate(naming.MobFarmFullAr);
-        ipc.Deactivate(LegacyAiPresetName);
     }
 
     private bool IsAnyOwnedPresetActive()
@@ -301,8 +278,7 @@ public sealed class BossModPresetEngine(IBossModIpc ipc, IPlayer player, CombatA
                || string.Equals(active, naming.MobFarmMiscAi, StringComparison.Ordinal)
                || string.Equals(active, naming.FateFullAr, StringComparison.Ordinal)
                || string.Equals(active, naming.CeFullAr, StringComparison.Ordinal)
-               || string.Equals(active, naming.MobFarmFullAr, StringComparison.Ordinal)
-               || string.Equals(active, LegacyAiPresetName, StringComparison.Ordinal);
+               || string.Equals(active, naming.MobFarmFullAr, StringComparison.Ordinal);
     }
 
     private bool IsPresetActiveFor(CombatActivity activity)
@@ -321,7 +297,6 @@ public sealed class BossModPresetEngine(IBossModIpc ipc, IPlayer player, CombatA
     private void ActivateCurrent()
     {
         string wanted = naming.PresetNameFor(activeActivity, presetKind);
-        ipc.Deactivate(LegacyAiPresetName);
         if (presetKind == BossModPresetKind.FullAr)
         {
             ipc.Deactivate(naming.FateMiscAi);
@@ -398,7 +373,6 @@ public sealed class BossModPresetEngine(IBossModIpc ipc, IPlayer player, CombatA
             return false;
         }
 
-        DeleteLegacyPresets();
         if (overwrite)
         {
             ClearAppliedMovement();

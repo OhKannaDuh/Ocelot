@@ -48,4 +48,6 @@ public sealed record MovementOptions
     public bool? UseMount { get; init; }
 
     public bool? StayInZone { get; init; }
+
+    public bool? QueueIfBusy { get; init; }
 }

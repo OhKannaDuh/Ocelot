@@ -7,7 +7,6 @@ using Ocelot.Config;
 using Ocelot.Config.Fields;
 using Ocelot.Config.Renderers;
 using Ocelot.Ipc.BossMod;
-using Ocelot.Ipc.Lifestream;
 using Ocelot.Ipc.MappingTheRealm;
 using Ocelot.Ipc.PandorasBox;
 using Ocelot.Lifecycle;
@@ -61,7 +60,6 @@ public static class IServiceCollectionExtensions
         services.AddSingleton<IPluginStatus, PluginStatus.PluginStatus>();
 
         services.AddSingleton<IBossModIpc, BossModIpc>();
-        services.AddSingleton<ILifestreamIpc, LifestreamIpc>();
         services.AddSingleton<IMappingTheRealmIpc, MappingTheRealmIpc>();
         services.AddSingleton<IPandorasBoxIpc, PandorasBoxIpc>();
 
