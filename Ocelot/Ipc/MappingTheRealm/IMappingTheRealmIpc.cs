@@ -43,9 +43,12 @@ public readonly record struct MappingTheRealmMovement(bool UseMount, uint MountI
 // Field names must match MappingTheRealm's MovementOptions; they are copied over by name.
 public sealed record MovementOptions
 {
-    public static readonly MovementOptions OnFoot = new() { UseMount = false };
+    public static readonly MovementOptions OnFoot = new() { UseMount = false, UseAetherytes = false };
 
     public bool? UseMount { get; init; }
+
+    // Also decides whether MappingTheRealm may use Return.
+    public bool? UseAetherytes { get; init; }
 
     public bool? StayInZone { get; init; }
 
