@@ -45,12 +45,45 @@ public sealed record MovementOptions
 {
     public static readonly MovementOptions OnFoot = new() { UseMount = false, UseAetherytes = false };
 
-    public bool? UseMount { get; init; }
-
-    // Also decides whether MappingTheRealm may use Return.
-    public bool? UseAetherytes { get; init; }
-
     public bool? StayInZone { get; init; }
 
     public bool? QueueIfBusy { get; init; }
+
+    // MappingTheRealm's own defaults, or a player who changed one there gets no route.
+    public bool? PreferCheapest { get; init; } = false;
+
+    public bool? PreferFastest { get; init; } = false;
+
+    public int? MinimumPaidTravelSavingsSeconds { get; init; } = 0;
+
+    public bool? UseMount { get; init; } = true;
+
+    public bool? UseMountRoulette { get; init; } = true;
+
+    public uint? MountId { get; init; } = 1;
+
+    public bool? UseFlight { get; init; } = true;
+
+    public bool? UseJumps { get; init; } = true;
+
+    public bool? UseSprint { get; init; } = true;
+
+    public uint? MinMountDistance { get; init; } = 0;
+
+    public uint? MinRunDistance { get; init; } = 30;
+
+    // Also decides whether MappingTheRealm may use Return.
+    public bool? UseAetherytes { get; init; } = true;
+
+    public bool? UseAethernet { get; init; } = true;
+
+    public bool? UseWarps { get; init; } = true;
+
+    public bool? UseChocoboPorter { get; init; } = true;
+
+    public bool? UseConnectionCheck { get; init; } = true;
+
+    public int? MinimumGilReserve { get; init; } = 0;
+
+    public uint[]? ExcludedAetheryteIds { get; init; } = [];
 }
